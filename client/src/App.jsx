@@ -19,6 +19,7 @@ import { Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
 
 import { Account } from "./pages/Account";
+const Terrain = lazy(() => import("./components/Terrain"));
 const Landing = lazy(() => import("./pages/Landing"));
 const details = () => import("./pages/Details");
 const Profile = lazy(() => details().then((m) => ({ default: m.Profile })));
@@ -252,6 +253,9 @@ export default function App() {
 		<Context.Provider
 			value={{ demo, user, setUser, count, socket: user ? socket : null, saved, toggle }}
 		>
+			<Suspense fallback={null}>
+				<Terrain />
+			</Suspense>
 			<Header key={location.pathname} />
 			{import.meta.env.DEV && demo && (
 				<div className="demo-note">
