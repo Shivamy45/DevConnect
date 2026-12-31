@@ -204,8 +204,18 @@ export function Submit({
 	className = "",
 	danger = false,
 	disabled = false,
+	renderActions,
 }) {
 	const [state, set] = useState({});
+	const actions = (
+		<>
+			{state.error && <p role="alert">{state.error}</p>}
+			{state.message && <p role="status">{state.message}</p>}
+			<button disabled={state.busy || disabled} className={danger ? "danger" : "primary"}>
+				{state.busy ? "Please wait…" : label}
+			</button>
+		</>
+	);
 	return (
 		<form
 			className={"stack " + className}
@@ -223,11 +233,7 @@ export function Submit({
 			}}
 		>
 			{children}
-			{state.error && <p role="alert">{state.error}</p>}
-			{state.message && <p role="status">{state.message}</p>}
-			<button disabled={state.busy || disabled} className={danger ? "danger" : "primary"}>
-				{state.busy ? "Please wait…" : label}
-			</button>
+			{renderActions ? renderActions(actions) : actions}
 		</form>
 	);
 }

@@ -208,3 +208,263 @@
 		width: 100%;
 	}
 }
+
+.project-form.section {
+	padding-top: clamp(24px, 3vw, 46px);
+}
+.project-heading a {
+	gap: 7px;
+	color: var(--soft);
+}
+.project-heading a:hover {
+	color: var(--violet);
+}
+.project-editor.stack {
+	display: grid;
+	grid-template-columns: minmax(0, 1.7fr) minmax(345px, 1fr);
+	gap: clamp(32px, 5vw, 96px);
+	align-items: start;
+}
+.project-inputs,
+.project-preview {
+	min-width: 0;
+}
+.project-inputs > section,
+.project-preview .card {
+	padding: clamp(20px, 2vw, 32px);
+	background: #1b1b29f5;
+	border: 1px solid #ffffff21;
+	border-radius: 18px;
+}
+.project-editor h2 {
+	font-size: 20px;
+}
+.project-inputs > section + section,
+.project-inputs > p {
+	margin-top: 20px;
+}
+.editor-identity {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(178px, 34%);
+	gap: 18px;
+}
+.project-inputs label,
+.project-inputs .choice > span {
+	font-weight: 650;
+}
+.project-inputs :is(input, textarea, .choice:not(.compact) .picker) {
+	background: #11111e;
+	border-color: #45445a;
+	font-weight: 500;
+	color: white;
+}
+.project-inputs textarea {
+	min-height: 112px;
+	line-height: 1.6;
+}
+.project-inputs :is(input, textarea)::placeholder {
+	color: #9897af;
+}
+.project-inputs .skill-picker .tags button {
+	background: #342952;
+	color: #e3d8ff;
+	border-color: #625184;
+}
+.editor-team > .row {
+	flex-wrap: wrap;
+	gap: 18px;
+}
+.editor-team > .row .grow {
+	flex-basis: 225px;
+}
+.editor-team p {
+	font-size: 13px;
+	margin-top: 4px;
+}
+.size-control {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.size-control button {
+	width: 44px;
+	padding: 0;
+}
+.size-control input {
+	width: 60px;
+	text-align: center;
+	appearance: textfield;
+	padding: 10px 4px;
+}
+.size-control input::-webkit-inner-spin-button,
+.size-control input::-webkit-outer-spin-button {
+	appearance: none;
+}
+.project-form .roles.stack {
+	border: 0;
+	border-top: 1px solid var(--line);
+	padding: 18px 0 0;
+	margin-top: 20px;
+	gap: 10px;
+}
+.project-form .roles > p {
+	margin: 0;
+}
+.project-form .roles > .row button {
+	color: #d8c8ff;
+	background: #352851;
+	border-color: #604994;
+}
+.project-form .role {
+	background: #151520;
+}
+.project-form .editor-team > small {
+	display: block;
+	margin-top: 14px;
+}
+.project-preview {
+	position: sticky;
+	top: 26px;
+}
+.access-label {
+	color: var(--soft);
+	text-transform: capitalize;
+	gap: 6px;
+	font-size: 13px;
+}
+.access-label svg {
+	width: 16px;
+}
+.project-preview .card {
+	background: linear-gradient(145deg, #2f2747, #1c1b2b 70%);
+	padding-bottom: 4px;
+}
+.project-preview .card footer {
+	justify-content: space-between;
+}
+.project-preview .card .mark {
+	background: #171626;
+}
+.capacity {
+	padding: 26px 0;
+}
+.capacity h3 {
+	font-size: 16px;
+	font-weight: 700;
+	margin-bottom: 14px;
+}
+.capacity-track {
+	display: flex;
+	height: 8px;
+	border-radius: 8px;
+	overflow: hidden;
+	margin-bottom: 18px;
+}
+.capacity dl {
+	display: flex;
+	gap: 10px;
+	flex-direction: column;
+}
+.capacity dl div,
+.capacity dt {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.capacity dl div {
+	justify-content: space-between;
+}
+.capacity dt {
+	color: var(--soft);
+}
+.capacity dd {
+	font-weight: 650;
+}
+.capacity dt:before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
+.capacity-track span:first-child,
+.capacity dl div:first-child dt:before {
+	background: #a882ff;
+}
+.capacity-track span:nth-child(2),
+.capacity dl div:nth-child(2) dt:before {
+	background: #66d7bd;
+}
+.capacity-track span:last-child,
+.capacity dl div:last-child dt:before {
+	background: #605d76;
+}
+.project-actions {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 12px;
+	border-top: 1px solid #ffffff26;
+	padding-top: 22px;
+}
+.project-actions p {
+	grid-column: 1/-1;
+}
+.project-preview .card + .project-actions {
+	margin-top: 22px;
+}
+@media (min-width: 921px) and (max-width: 1080px) {
+	.project-editor.stack {
+		grid-template-columns: minmax(0, 1fr) 308px;
+		gap: 26px;
+	}
+	.project-form .weighted {
+		grid-template-columns: minmax(0, 1fr) 154px 74px 36px;
+	}
+}
+@media (max-width: 920px) {
+	.project-editor.stack {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.project-preview {
+		position: static;
+	}
+}
+@media (max-width: 610px) {
+	.editor-identity {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.project-heading a {
+		font-size: 13px;
+	}
+	.project-inputs > section,
+	.project-preview .card {
+		padding: 16px;
+	}
+	.project-preview .card {
+		padding-bottom: 0;
+	}
+	.project-inputs .role > .row {
+		flex-wrap: wrap;
+	}
+	.project-inputs .role > .row label {
+		flex-basis: 150px;
+	}
+	.project-inputs .role .warn {
+		min-height: 36px;
+	}
+	.project-inputs .weighted .choice:nth-child(2) {
+		grid-column: 1/3;
+	}
+	.project-inputs .weighted .choice:nth-child(3) {
+		grid-column: 3/4;
+	}
+	.project-inputs .weighted {
+		grid-template-columns: minmax(0, 1fr) 8px 76px;
+	}
+	.project-inputs .weighted .icon {
+		justify-self: end;
+	}
+	.project-inputs .choice .picker {
+		padding-inline: 8px;
+		gap: 3px;
+	}
+}

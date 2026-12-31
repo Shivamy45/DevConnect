@@ -26,11 +26,21 @@ export function RoleEditor({ rows, setRows, available }) {
 	}
 	return (
 		<section className="roles stack">
-			<h2>Team roles</h2>
-			<p>
-				Each role reserves one spot. Other spots are open to general members. A weight of 5
-				gives a skill the most influence on matching.
-			</p>
+			<div className="row">
+				<h2 className="grow">Team roles</h2>
+				<button
+					type="button"
+					disabled={rows.length >= Math.min(50, available)}
+					onClick={() => setRows([...rows, { key: crypto.randomUUID(), title: "", skills: [] }])}
+				>
+					<Plus />
+					Add role
+				</button>
+			</div>
+			<p>Each role reserves one spot. Leave the rest open to general members.</p>
+			{rows.length > 0 && (
+				<small>Set a skill’s weight from 1 to 5. Higher weights count more toward a match.</small>
+			)}
 			{rows.map((role, i) => (
 				<div key={role.key} className="role">
 					<div className="row">
@@ -64,21 +74,6 @@ export function RoleEditor({ rows, setRows, available }) {
 					/>
 				</div>
 			))}
-			{rows.length > available ? (
-				<p role="alert">Increase team size or remove an unfilled role.</p>
-			) : (
-				<small>{available - rows.length} general spots remaining</small>
-			)}
-			<button
-				type="button"
-				disabled={rows.length >= Math.min(50, available)}
-				onClick={() =>
-					setRows([...rows, { key: crypto.randomUUID(), title: "", skills: [] }])
-				}
-			>
-				<Plus />
-				Add role
-			</button>
 		</section>
 	);
 }

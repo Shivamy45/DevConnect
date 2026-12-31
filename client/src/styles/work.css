@@ -521,13 +521,6 @@ progress::-moz-progress-bar {
 		height: 35px;
 	}
 }
-.project-form .roles {
-	padding-top: 0;
-	border-top: 0;
-}
-.project-form .work-fields textarea {
-	min-height: 120px;
-}
 .project-split .summary {
 	padding-top: 24px;
 	border-top: 1px solid var(--line);

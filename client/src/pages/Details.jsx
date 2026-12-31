@@ -1,7 +1,7 @@
 import Portfolio from "../components/Portfolio";
 import SkillPicker from "../components/SkillPicker";
 import Relationship from "../components/Relationship";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, Globe2, LockKeyhole, Minus, Plus } from "lucide-react";
 import "../styles/project.css";
 import { RoleEditor } from "./Team";
 import { skillRows, resolveRows } from "../services/skills";
@@ -368,19 +368,93 @@ function ProjectForm({ item }) {
 	const [skills, setSkills] = useState(item?.requiredSkills || []);
 	const [size, resize] = useState(item?.maxMembers || 4);
 	const [roles, setRoles] = useState(
-		() =>
-			item?.openings.map((o) => ({ ...o, key: o.publicId, skills: skillRows(o.skills) })) ||
-			[],
+		() => item?.openings.map((o) => ({ ...o, key: o.publicId, skills: skillRows(o.skills) })) || [],
 	);
-	const available =
-		Number(size) - 1 - (item?.members.filter((m) => !m.openingId).length || 0);
+	const available = Number(size) - 1 - (item?.members.filter((m) => !m.openingId).length || 0);
+	const [visibility, changeVisibility] = useState(item?.visibility || "PUBLIC");
+	const people = 1 + (item?.members.length || 0);
+	const reserved = roles.filter((role) => !role.filled).length;
+	const general = Number(size) - people - reserved;
+	const back = id ? "/projects/" + id : "/projects";
+	const limitsInvalid = !complete && general < 0;
 	return (
 		<main className="wrap section project-form">
-			<h1>{id ? "Edit project" : "New project"}</h1>
+			<div className="project-heading row">
+				<h1 className="grow">{id ? "Edit project" : "New project"}</h1>
+				<Link className="row" to={back}>
+					<ArrowLeft />
+					{id ? "Back to project" : "My projects"}
+				</Link>
+			</div>
 			<Submit
-				className="work-fields"
+				className="project-editor"
 				label={id ? "Save changes" : "Create project"}
-				disabled={!complete && available < roles.length}
+				disabled={limitsInvalid}
+				renderActions={(actions) => (
+					<aside className="project-preview" aria-label="Project preview">
+						<div className="row">
+							<h2 className="grow">Live preview</h2>
+							<span className="row access-label">
+								{visibility === "PUBLIC" ? <Globe2 /> : <LockKeyhole />}
+								{visibility.toLowerCase()}
+							</span>
+						</div>
+						<article className="card">
+							<div className="row">
+								<Mark item={{ title: title.trim() }} />
+								<div className="grow">
+									<h2>{title.trim() || "Project name"}</h2>
+									<small>by @{user.username}</small>
+								</div>
+							</div>
+							<p>{description.trim() || "Your project description will appear here."}</p>
+							<Tags item={{ requiredSkills: skills }} />
+							<footer>
+								<Status
+									item={{
+										status: complete ? "COMPLETED" : Number(size) > people ? "OPEN" : "IN_PROGRESS",
+									}}
+								/>
+								<span>
+									{people} of {size || "—"} members
+								</span>
+							</footer>
+						</article>
+						{!complete && (
+							<div className="capacity">
+								<h3>Team allocation</h3>
+								{limitsInvalid ? (
+									<p role="alert">
+										You need at least {people + reserved} spots for this team. Increase the team
+										size or remove an unfilled role.
+									</p>
+								) : (
+									<>
+										<div className="capacity-track" aria-hidden="true">
+											{[people, reserved, general].map((count, i) => (
+												<span key={i} style={{ flex: count }} />
+											))}
+										</div>
+										<dl>
+											{["Members", "Reserved for roles", "General spots"].map((name, i) => (
+												<div key={name}>
+													<dt>{name}</dt>
+													<dd>{[people, reserved, general][i]}</dd>
+												</div>
+											))}
+										</dl>
+									</>
+								)}
+							</div>
+						)}
+						<div className="project-actions">
+							{actions}
+							<Link className="button" to={back}>
+								Cancel
+							</Link>
+						</div>
+					</aside>
+				)}
 				action={async ({ skillQuery, ...body }) => {
 					if (!complete) {
 						body.maxMembers = Number(size);
@@ -394,83 +468,92 @@ function ProjectForm({ item }) {
 								skills: await resolveRows(role.skills, true),
 							});
 					}
-					const data = await api(
-						id ? "/projects/" + id : "/projects",
-						id ? "PATCH" : "POST",
-						body,
-					);
+					const data = await api(id ? "/projects/" + id : "/projects", id ? "PATCH" : "POST", body);
 					go("/projects/" + data.project.publicId);
 				}}
 			>
-				<div className="stack">
-					<h2>Project details</h2>
-					<label>
-						Project name
-						<input
-							name="title"
-							required
-							minLength="3"
-							maxLength="40"
-							value={title}
-							onChange={(event) => nameProject(event.target.value)}
-						/>
-					</label>
-					<label>
-						Description
-						<textarea name="description" maxLength="500" value={description} onChange={(event) => describe(event.target.value)} />
-					</label>
-					{!complete && (
-						<>
-							<SkillPicker skills={skills} setSkills={setSkills} />
+				<div className="project-inputs">
+					<section className="stack">
+						<h2>Project details</h2>
+						<div className="editor-identity">
 							<label>
-								Team size including you
+								Project name
 								<input
-									type="number"
-									min="1"
-									max="100"
+									name="title"
 									required
-									value={size}
-									onChange={(e) => resize(e.target.value)}
+									minLength="3"
+									maxLength="40"
+									value={title}
+									onChange={(e) => nameProject(e.target.value)}
+									placeholder="Give your project a name"
 								/>
 							</label>
-						</>
-					)}
-					<Choice
-						label="Visibility"
-						name="visibility"
-						defaultValue={item?.visibility || "PUBLIC"}
-						options={[
-							["PUBLIC", "Public"],
-							["PRIVATE", "Private"],
-							["UNLISTED", "Unlisted (owner only)"],
-						]}
-					/>
-				</div>
-				<div className="stack">
-					<section className="project-preview" aria-label="Project preview">
-						<div className="row">
-							<h2 className="grow">Live preview</h2>
-							<small>{description.length} / 500</small>
+							<Choice
+								label="Visibility"
+								name="visibility"
+								value={visibility}
+								onChange={changeVisibility}
+								options={[
+									["PUBLIC", "Public"],
+									["PRIVATE", "Private"],
+									["UNLISTED", "Unlisted (owner only)"],
+								]}
+							/>
 						</div>
-						<article className="card">
+						<label>
+							<span className="row">
+								<span className="grow">Description</span>
+								<small>{description.length} / 500</small>
+							</span>
+							<textarea
+								name="description"
+								placeholder="What are you building, and where could a teammate help?"
+								maxLength="500"
+								value={description}
+								onChange={(e) => describe(e.target.value)}
+							/>
+						</label>
+						{!complete && <SkillPicker skills={skills} setSkills={setSkills} />}
+					</section>
+					{complete ? (
+						<p>
+							This project is complete. You can still update its name, description and visibility.
+						</p>
+					) : (
+						<section className="editor-team">
 							<div className="row">
-								<Mark item={{ title: title.trim() }} />
 								<div className="grow">
-									<h2>{title.trim() || "Project name"}</h2>
-									<small>by @{user.username}</small>
+									<h2>Team size</h2>
+									<p>Include yourself and anyone already on the team.</p>
+								</div>
+								<div className="size-control">
+									<button
+										type="button"
+										aria-label="Decrease team size"
+										disabled={Number(size) <= people}
+										onClick={() => resize(Number(size) - 1)}
+									>
+										<Minus />
+									</button>
+									<input
+										aria-label="Team size including you"
+										type="number"
+										min={people}
+										max="100"
+										required
+										value={size}
+										onChange={(e) => resize(e.target.value)}
+									/>
+									<button
+										type="button"
+										aria-label="Increase team size"
+										disabled={Number(size) >= 100}
+										onClick={() => resize(Number(size) + 1)}
+									>
+										<Plus />
+									</button>
 								</div>
 							</div>
-							<p>{description.trim() || "Your description will appear here."}</p>
-							<Tags item={{requiredSkills: skills}} />
-							<footer>
-								{item && <Status item={item} />}
-								<span>Team size · {size || "—"}</span>
-								<span>{roles.length} {roles.length === 1 ? "role" : "roles"}</span>
-							</footer>
-						</article>
-					</section>
-					{!complete && (
-						<>
 							<RoleEditor rows={roles} setRows={setRoles} available={available} />
 							{item && (
 								<small>
@@ -478,7 +561,7 @@ function ProjectForm({ item }) {
 									requests.
 								</small>
 							)}
-						</>
+						</section>
 					)}
 				</div>
 			</Submit>
