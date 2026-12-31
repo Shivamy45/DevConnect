@@ -5,8 +5,6 @@ import {
 	ArrowLeft,
 	ArrowRight,
 	Bookmark,
-	Expand,
-	Shrink,
 	Box,
 	Braces,
 	Layers,
@@ -108,14 +106,14 @@ export function Save({ item }) {
 		</button>
 	);
 }
-export function Card({ item, expanded, onExpand }) {
+export function Card({ item }) {
 	const project = !!item.title;
 	const person = project ? item.owner : item;
 	const path = project
 		? "/projects/" + item.publicId
 		: "/profile/" + (item.sample ? item.publicId : item.username);
 	return (
-		<article className="card" data-flow={item.publicId} data-expanded={expanded}>
+		<article className="card" data-flow={item.publicId}>
 			<div className="row">
 				{project ? <Mark item={item} /> : <Avatar person={item} />}
 				<div className="grow">
@@ -128,16 +126,6 @@ export function Card({ item, expanded, onExpand }) {
 							: item.developerType?.toLowerCase().replace("_", " ") || "Developer"}
 					</small>
 				</div>
-				{onExpand && (
-					<button
-						className="icon card-expand"
-						aria-expanded={expanded}
-						aria-label={(expanded ? "Collapse " : "Expand ") + (item.title || item.name)}
-						onClick={onExpand}
-					>
-						{expanded ? <Shrink /> : <Expand />}
-					</button>
-				)}
 				<Save item={item} />
 			</div>
 			<p>
@@ -146,18 +134,6 @@ export function Card({ item, expanded, onExpand }) {
 					(project ? "View project details" : "View developer profile")}
 			</p>
 			<Tags item={item} />
-			{expanded && (
-				<div className="expanded-actions row">
-					{project && item.owner?.username && (
-						<Link to={"/profile/" + item.owner.username} className="row">
-							<Avatar person={item.owner} /> @{item.owner.username}
-						</Link>
-					)}
-					<Link className="button" to={path}>
-						{project ? "Open project" : "View profile"} <ArrowRight />
-					</Link>
-				</div>
-			)}
 			<footer>
 				{project ? (
 					<>

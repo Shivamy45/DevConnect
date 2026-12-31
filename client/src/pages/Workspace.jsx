@@ -52,7 +52,6 @@ export function Lists({ kind }) {
 	const network = kind === "network",
 		inbox = kind === "notifications";
 	const list = useReflow();
-	const [expanded, expand] = useState(null);
 	const unread = inbox && params.get("unread") === "true";
 	const connections = network && view === "connections";
 	const [map, showMap] = useState(true);
@@ -175,14 +174,7 @@ export function Lists({ kind }) {
 					{rows.map((row) => {
 						const id = row.publicId;
 						if (kind === "projects")
-							return (
-								<Card
-									key={id}
-									item={row}
-									expanded={id === expanded}
-									onExpand={() => expand(expanded === id ? null : id)}
-								/>
-							);
+							return <Card key={id} item={row} />;
 						if (inbox)
 							return (
 								<div key={id} className="row" data-flow={id}>
