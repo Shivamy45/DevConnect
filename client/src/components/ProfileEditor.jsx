@@ -1,3 +1,4 @@
+import Vista from "./Vista";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Pencil } from "lucide-react";
@@ -124,6 +125,7 @@ export default function ProfileEditor() {
 		<div className="profile-editor">
 			<div className="editor-heading row">
 				<h1 className="grow">Edit profile</h1>
+				<Vista />
 				<Link to={"/profile/" + user.username}>
 					View profile <ArrowUpRight />
 				</Link>

@@ -1,3 +1,4 @@
+import Vista from "../components/Vista";
 import Portfolio from "../components/Portfolio";
 import SkillPicker from "../components/SkillPicker";
 import Relationship from "../components/Relationship";
@@ -154,6 +155,7 @@ export function Project() {
 			<div className="row">
 				<Mark item={item} />
 				<h1 className="grow">{item.title}</h1>
+				<Vista icon="folder" />
 				<Save item={item} />
 			</div>
 			<div className="project-split">
@@ -281,7 +283,10 @@ function ProjectForm({ item }) {
 		Number(size) - 1 - (item?.members.filter((m) => !m.openingId).length || 0);
 	return (
 		<main className="wrap section project-form">
-			<h1>{id ? "Edit project" : "New project"}</h1>
+			<div className="vista-heading">
+				<h1>{id ? "Edit project" : "New project"}</h1>
+				<Vista icon={id ? "code" : "plus"} />
+			</div>
 			<Submit
 				className="work-fields"
 				label={id ? "Save changes" : "Create project"}

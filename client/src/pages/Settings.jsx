@@ -1,3 +1,4 @@
+import Vista from "../components/Vista";
 import { GitHubSettings } from "../components/GitHub";
 import { GitBranch } from "lucide-react";
 import { useState } from "react";
@@ -82,7 +83,12 @@ export default function Settings() {
 				</button>
 			</aside>
 			<section className="settings-body">
-				{key !== "profile" && <h1>{title}</h1>}
+				{key !== "profile" && (
+					<div className="vista-heading">
+						<h1>{title}</h1>
+						<Vista icon={key === "github" ? "code" : "key"} />
+					</div>
+				)}
 				<Screen />
 			</section>
 		</main>

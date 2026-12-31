@@ -16,12 +16,6 @@
 	margin: 4vh auto;
 	gap: 5%;
 }
-.auth-art {
-	background: url(/ridgeline.png) 78% center / cover;
-	image-rendering: pixelated;
-	border-radius: 16px;
-	min-height: 65vh;
-}
 .account-form .narrow {
 	margin: auto;
 	padding: 36px 0;
@@ -457,10 +451,6 @@ progress::-moz-progress-bar {
 	}
 	.work-fields > button {
 		justify-self: stretch;
-	}
-	.auth-art {
-		min-height: 130px;
-		max-height: 170px;
 	}
 	.account-form .narrow {
 		padding: 0;

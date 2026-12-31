@@ -1,3 +1,4 @@
+import Vista from "./Vista";
 import { Events } from "./GitHubEvents";
 import { useState, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -74,11 +75,21 @@ function Calendar({ dates, linked }) {
 export default function Portfolio({ person }) {
 	const [view, set] = useState("Overview");
 	const result = useData(person.sample ? null : "/work/portfolio/" + person.publicId);
-	if (person.sample) return <p>Sample developer · Local preview</p>;
+	if (person.sample)
+		return (
+			<div className="portfolio">
+				<Vista layout="cover" />
+				<p>Sample developer · Local preview</p>
+			</div>
+		);
 	if (!result.data) return <Feedback {...result} kind="rows" />;
 	const { projects, dates, github } = result.data;
 	return (
 		<div className="portfolio">
+			<Vista
+				layout="cover"
+				icon={view === "Projects" ? "folder" : view === "Activity" ? "code" : "star"}
+			/>
 			<div className="work-tabs">
 				{[
 					["Overview", BookOpen],

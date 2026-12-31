@@ -1,3 +1,4 @@
+import Vista from "../components/Vista";
 import { Repository } from "../components/GitHub";
 import { GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -103,6 +104,7 @@ function Dashboard({ projects }) {
 						@{user.username}
 					</Link>
 				</div>
+				<Vista icon={filter === "Done" ? "star" : "check"} />
 				<Link className="button primary" to="/projects/new">
 					<Plus />
 					New project
@@ -251,6 +253,7 @@ function Board({ board: b, refresh }) {
 					<h1>{b.title}</h1>
 					<Progress total={b.tasks.length} done={done} />
 				</div>
+				<Vista icon={repo ? "code" : goals ? "flag" : "check"} />
 				{!repo && editable && !key && (
 					<button
 						className="primary"

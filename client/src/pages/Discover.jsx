@@ -1,4 +1,4 @@
-import Flight from "../components/Flight";
+import Vista from "../components/Vista";
 import Choice from "../components/Choice";
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -151,7 +151,7 @@ export default function Discover() {
 	return (
 		<>
 			<section className="hero">
-				<Flight />
+				<Vista layout="discover" icon={people ? "heart" : bookmarks ? "star" : "code"} />
 				<div className="wrap">
 					<h1>Discover</h1>
 					<p>Find your next project or the people to build it with.</p>

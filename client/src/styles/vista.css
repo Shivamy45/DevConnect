@@ -1,0 +1,314 @@
+.vista {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-radius: 14px;
+	height: 96px;
+	width: clamp(140px, 29vw, 490px);
+	margin-left: auto;
+	flex: none;
+	background: #17122c;
+	cursor: pointer;
+}
+.vista::before,
+.vista::after {
+	content: "";
+	position: absolute;
+	inset: 0 -14px;
+	z-index: -1;
+	background: #17122c url(/ridgeline.png) 79% center / cover no-repeat;
+	image-rendering: pixelated;
+	transform: translateX(var(--drift, 0px));
+}
+.vista::after {
+	background: linear-gradient(120deg, #07072877, #140f4300 65%, #44296e45);
+	transform: none;
+}
+.vista[data-night="true"]::before {
+	filter: grayscale(1) sepia(0.65) hue-rotate(185deg) saturate(2.5) brightness(0.95);
+}
+.vista[data-night="true"]::after {
+	background: linear-gradient(#07072fcc, #3435a95c 46%, #19155099);
+}
+.vista canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	touch-action: pan-y pinch-zoom;
+	filter: drop-shadow(0 5px 4px #0b082866);
+}
+.vista .sky-switch {
+	position: absolute;
+	right: 10px;
+	top: 10px;
+	display: grid;
+	padding: 0;
+	width: 34px;
+	min-height: 34px;
+	margin: 0;
+	background: #100d29ba;
+	border: 1px solid #ffffff40;
+	color: #fff6df;
+	border-radius: 50%;
+}
+.sky-switch svg {
+	width: 16px;
+	height: 16px;
+}
+.vista-account {
+	width: 100%;
+	height: auto;
+	min-height: 65vh;
+}
+.vista-account::before {
+	background-position: 80% center;
+}
+.vista-discover {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: 0;
+}
+.vista-discover::before {
+	background-size: 100% 100%;
+}
+.hero > .wrap {
+	pointer-events: none;
+}
+.hero .search,
+.hero h1,
+.hero p {
+	pointer-events: auto;
+}
+.vista-discover .sky-switch,
+.vista-account .sky-switch {
+	top: 18px;
+	right: 18px;
+}
+.vista-strip {
+	margin-block: -12px;
+	background: transparent;
+}
+.vista-strip::before,
+.vista-strip::after {
+	mask-image: linear-gradient(90deg, transparent, black 35%, black 88%, transparent);
+}
+.vista-strip::before {
+	background-position: 84% center;
+}
+.vista-strip::after {
+	background: linear-gradient(0deg, #10101488, transparent);
+}
+.vista-strip .sky-switch {
+	top: calc(50% - 17px);
+}
+.vista-letter {
+	width: min(390px, 100%);
+	height: 166px;
+	margin: 0 auto;
+}
+.vista-mini {
+	width: clamp(76px, 15vw, 195px);
+	height: 48px;
+	margin: 0;
+	border-radius: 9px;
+}
+.vista-mini .sky-switch {
+	inset: 0;
+	width: 100%;
+	background: transparent;
+	border: none;
+	border-radius: 9px;
+}
+.vista-mini .sky-switch svg {
+	display: none;
+}
+.vista-mini .sky-switch:hover:not(:disabled) {
+	background: #ffffff10;
+}
+.vista-heading {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 26px;
+}
+.vista-heading > h1 {
+	margin: 0;
+}
+.settings-body .vista-heading > h1,
+.team-screen .vista-heading > h1 {
+	margin: 0;
+}
+.vista-heading + .work-fields {
+	margin-top: 0;
+}
+.vista-heading .vista,
+.row > .vista {
+	margin-left: auto;
+}
+.portfolio > .vista {
+	width: 100%;
+	height: 120px;
+	margin: 0 0 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.vista::before {
+		transition: filter 600ms;
+	}
+	.sky-switch:hover svg {
+		transform: rotate(-22deg);
+	}
+	.sky-switch svg {
+		transition: transform 250ms;
+	}
+}
+@media (max-width: 1000px) {
+	.vista-strip {
+		height: 78px;
+		width: 24vw;
+	}
+}
+@media (max-width: 820px) {
+	.vista-account {
+		min-height: 150px;
+	}
+	.vista-discover::before {
+		background-size: 115% 100%;
+		background-position: 70% center;
+	}
+}
+@media (max-width: 680px) {
+	.vista-discover::before {
+		background-image: linear-gradient(#12101f 34%, transparent 60%), url(/ridgeline.png);
+		background-size:
+			100% 100%,
+			840px 170px;
+		background-position:
+			center,
+			87% bottom;
+	}
+	.vista-strip {
+		width: clamp(75px, 22vw, 125px);
+		height: 60px;
+		border-radius: 10px;
+	}
+	.vista-strip::before,
+	.vista-strip::after {
+		mask-image: none;
+	}
+	.vista-strip .sky-switch {
+		inset: 0;
+		width: 100%;
+		background: transparent;
+		border: none;
+		border-radius: 10px;
+	}
+	.vista-strip .sky-switch:hover:not(:disabled) {
+		background: #ffffff10;
+	}
+	.vista-strip .sky-switch svg {
+		display: none;
+	}
+	.vista-heading {
+		gap: 8px;
+	}
+	.section > .row:has(.vista),
+	.editor-heading:has(.vista) {
+		flex-wrap: wrap;
+		row-gap: 24px;
+	}
+	.vista-account .sky-switch {
+		top: 10px;
+		right: 10px;
+	}
+}
+@media (max-width: 540px) {
+	.work-head:has(.vista) .grow {
+		flex-basis: 50%;
+	}
+	.section > .row:has(.vista) h1.grow,
+	.editor-heading:has(.vista) h1.grow {
+		flex-basis: 42%;
+	}
+	.section > .row:has(.vista) > button:not(.icon),
+	.section > .row:has(.vista) > .button {
+		width: 100%;
+	}
+}
+@media (min-width: 821px) {
+	.inbox .vista {
+		display: none;
+	}
+}
+@media (max-width: 820px) {
+	.inbox .vista-mini {
+		width: 82px;
+	}
+}
+@media (max-width: 370px) {
+	.thread-title .vista-mini,
+	.inbox .vista-mini {
+		width: 56px;
+		height: 40px;
+	}
+}
+@media (max-width: 480px) {
+	.vista-discover::before {
+		background-position:
+			center,
+			88% bottom;
+	}
+}
+@media (min-width: 1650px) {
+	.vista-discover::before {
+		background-size: cover;
+		background-position: center;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.vista canvas {
+		cursor: grab;
+	}
+	.vista canvas:active {
+		cursor: grabbing;
+	}
+	.card .mark,
+	.card .avatar,
+	.save svg,
+	.primary,
+	.work-tabs svg,
+	nav svg {
+		transition: transform 180ms ease-out;
+	}
+	.card:is(:hover, :focus-within) :is(.mark, .avatar),
+	.work-tabs :is(a, button):hover svg,
+	nav a:hover svg {
+		transform: translateY(-2px) rotate(-5deg);
+	}
+	.save:hover svg {
+		transform: scale(1.16);
+	}
+	.primary:active:not(:disabled) {
+		transform: scale(0.975);
+	}
+}
+@media (max-width: 540px) {
+	.project-layout > .row:has(.vista) {
+		flex-wrap: nowrap;
+		gap: 8px;
+	}
+	.project-layout > .row:has(.vista) h1.grow {
+		flex-basis: 0;
+	}
+	.project-layout > .row:has(.vista) .save {
+		align-self: center;
+		margin: 0;
+	}
+}
+@media (max-width: 430px) {
+	.project-layout > .row:has(.vista) > .mark {
+		display: none;
+	}
+}

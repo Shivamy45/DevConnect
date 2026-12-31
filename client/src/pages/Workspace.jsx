@@ -1,3 +1,4 @@
+import Vista from "../components/Vista";
 import Confirm from "../components/Confirm";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -88,6 +89,9 @@ export function Lists({ kind }) {
 						}[kind]
 					}
 				</h1>
+				<Vista
+					icon={network ? (view === "connections" ? "heart" : "mail") : inbox ? "bell" : "folder"}
+				/>
 				{kind === "projects" && (
 					<Link className="button primary" to="/projects/new">
 						New project
