@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema(
 			unique: true,
 			index: true,
 		},
+		githubId: { type: Number, select: false, unique: true, sparse: true },
+		githubLogin: { type: String, select: false },
+		githubPending: { type: mongoose.Schema.Types.Mixed, select: false },
 		email: {
 			type: String,
 			required: true,
@@ -116,9 +119,13 @@ const userSchema = new mongoose.Schema(
 			type: Date,
 			default: null,
 		},
+		resetHash: { type: String, select: false, index: true, sparse: true },
+		resetExpiresAt: { type: Date, select: false },
+		resetSentAt: { type: Date, select: false },
 		refreshTokens: [
 			new mongoose.Schema(
 				{
+					publicId: { type: String, required: true },
 					tokenHash: { type: String, required: true },
 					expiresAt: { type: Date, required: true },
 					deviceInfo: { type: String, required: true },
@@ -129,5 +136,7 @@ const userSchema = new mongoose.Schema(
 	},
 	{ timestamps: true },
 );
+
+userSchema.index({ "skills.skill": 1 });
 
 export default mongoose.model("User", userSchema);

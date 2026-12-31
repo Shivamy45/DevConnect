@@ -1,45 +1,35 @@
 import { z } from "zod";
+import { publicIdValueSchema } from "./common.validation.js";
 
-export const loginSchema = z
-	.object({
-		body: z
-			.object({
-				email: z.string().email("Enter a valid email address"),
-				password: z
-					.string()
-					.min(8, "Password must be at least 8 characters long")
-					.max(64, "Password cannot exceed 64 characters"),
-			})
-			.strict(),
-		
-		
-	})
-	.strict();
-
-export const registerSchema = z
-	.object({
-		body: z
-			.object({
-				email: z
-					.string()
-					.trim()
-					.toLowerCase()
-					.email("Enter a valid email address"),
-				password: z
-					.string()
-					.min(8, "Password must be at least 8 characters long")
-					.max(64, "Password cannot exceed 64 characters")
-					.regex(/[A-Z]/, "Must contain an uppercase letter")
-					.regex(/[a-z]/, "Must contain an lowercase letter")
-					.regex(/[0-9]/, "Must contain a number")
-					.regex(/[!@#$%^&*]/, "Must contain a special character"),
-				name: z
-					.string()
-					.trim()
-					.regex(/^[A-Za-z\s]+$/, "Name should only contain letters")
-					.min(3, "Name must be at least 3 characters")
-					.max(50, "Name cannot exceed 50 characters"),
-			})
-			.strict(),
-	})
-	.strict();
+const email = z.string().trim().toLowerCase().max(254).email();
+const password = z
+	.string()
+	.min(8)
+	.max(64)
+	.refine((value) => Buffer.byteLength(value) <= 72, "Password exceeds 72 bytes");
+const newPassword = password
+	.regex(/[A-Z]/, "Include an uppercase letter")
+	.regex(/[a-z]/, "Include a lowercase letter")
+	.regex(/[0-9]/, "Include a number")
+	.regex(/[!@#$%^&*]/, "Include a special character");
+const body = (shape) => z.object({ body: z.strictObject(shape) });
+export const registerSchema = body({
+	email,
+	password: newPassword,
+	name: z
+		.string()
+		.trim()
+		.regex(/^[A-Za-z\s]+$/)
+		.min(3)
+		.max(50),
+});
+export const loginSchema = body({ email, password });
+export const forgotSchema = body({ email });
+export const resetSchema = body({ token: z.string().regex(/^[\w-]{43}$/), newPassword });
+export const changeSchema = body({ currentPassword: password, newPassword });
+export const deleteAccountSchema = body({ password });
+export const sessionSchema = z.object({
+	params: z.strictObject({
+		publicId: z.union([z.literal("current"), publicIdValueSchema("SES_", "session")]),
+	}),
+});

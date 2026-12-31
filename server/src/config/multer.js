@@ -1,5 +1,4 @@
 import multer from "multer";
-import path from "path";
 import ApiError from "../utils/ApiError.js";
 
 const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
@@ -16,7 +15,7 @@ const fileFilter = (req, file, cb) => {
 // Initialize Multer
 const upload = multer({
 	storage: multer.memoryStorage(),
-	limits: { fileSize: 2 * 1024 * 1024 },
+	limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 0, parts: 2 },
 	fileFilter: fileFilter,
 });
 

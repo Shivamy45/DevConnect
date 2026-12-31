@@ -1,7 +1,4 @@
-import {
-	generateDefaultAvatar,
-	uploadAvatar,
-} from "../services/avatar.service.js";
+import { generateDefaultAvatar, uploadAvatar } from "../services/avatar.service.js";
 import {
 	getProfile,
 	getUserProfile,
@@ -94,7 +91,7 @@ export const updateUsernameController = async (req, res) => {
 };
 
 export const searchUsersController = async (req, res) => {
-	const result = await listUsersBySearch(req.body);
+	const result = await listUsersBySearch(req.body, req.user);
 
 	res.status(200).json({
 		success: true,
@@ -102,6 +99,7 @@ export const searchUsersController = async (req, res) => {
 		data: {
 			users: result.users,
 			pagination: result.pagination,
+			matching: result.matching,
 		},
 	});
 };

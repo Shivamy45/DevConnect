@@ -1,24 +1,19 @@
+import { matchingContext, searchPage, developerMatch } from "./matching.service.js";
 import userModel from "../models/user.model.js";
-import skillModel from "../models/skill.model.js";
 import ApiError from "../utils/ApiError.js";
 
 import { resolveSkills } from "./skill.service.js";
+import {
+	toAvatarUpdateDTO,
+	toMeUserDTO,
+	toPublicUserDTO,
+	toUsernameUpdateDTO,
+	toUserSearchDTO,
+} from "../dtos/user.dto.js";
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const formatSkill = (skillDetails) => {
-	if (!skillDetails?.skill) return null;
-
-	return {
-		skill: {
-			publicId: skillDetails.skill.publicId,
-			name: skillDetails.skill.name,
-			category: skillDetails.skill.category,
-			icon: skillDetails.skill.icon ?? null,
-		},
-		level: skillDetails.level,
-	};
-};
+const userSkillPopulate = "skills.skill wantToLearn.skill";
 
 const sortOptions = {
 	best_match: { username: 1 },
@@ -26,47 +21,33 @@ const sortOptions = {
 	username_desc: { username: -1 },
 };
 
-const formatPublicUser = (user) => ({
-	publicId: user.publicId,
-	username: user.username,
-	name: user.name,
-	profilePic: user.profilePic,
-	bio: user.bio,
-	education: user.education,
-	externalLinks: user.externalLinks,
-	skills: user.skills?.map(formatSkill).filter(Boolean) ?? [],
-	wantToLearn: user.wantToLearn?.map(formatSkill).filter(Boolean) ?? [],
-	developerType: user.developerType,
-});
-
 export const getProfile = async (publicId) => {
 	const user = await userModel
 		.findOne({ publicId })
-		.select(
-			"email username name profilePic bio education externalLinks skills wantToLearn developerType",
-		)
-		.populate("skills.skill wantToLearn.skill");
+		.select("-password -refreshTokens")
+		.populate(userSkillPopulate);
 	if (!user) {
 		throw new ApiError(404, "User not found");
 	}
 	return {
-		user,
+		user: toMeUserDTO(user),
 	};
 };
 
 export const getUserProfile = async (username) => {
+	const filter = /^USR_[a-zA-Z0-9_-]{12}$/.test(username)
+		? { publicId: username }
+		: { username };
 	const user = await userModel
-		.findOne({ username })
-		.select(
-			"username name profilePic bio education externalLinks skills wantToLearn developerType",
-		)
-		.populate("skills.skill wantToLearn.skill");
+		.findOne(filter)
+		.select("-password -refreshTokens -email")
+		.populate(userSkillPopulate);
 
 	if (!user) {
 		throw new ApiError(404, "User not found");
 	}
 	return {
-		user,
+		user: toPublicUserDTO(user),
 	};
 };
 
@@ -100,17 +81,20 @@ export const updateProfile = async (publicId, newData) => {
 		updateData.wantToLearn = await resolveSkills(updateData.wantToLearn);
 	}
 
-	const user = await userModel.findOneAndUpdate(
-		{ publicId },
-		{ $set: updateData },
-		{ returnDocument: "after", runValidators: true },
-	);
+	const user = await userModel
+		.findOneAndUpdate(
+			{ publicId },
+			{ $set: updateData },
+			{ returnDocument: "after", runValidators: true },
+		)
+		.select("-password -refreshTokens")
+		.populate(userSkillPopulate);
 
 	if (!user) {
 		throw new ApiError(404, "User not found");
 	}
 	return {
-		user,
+		user: toMeUserDTO(user),
 	};
 };
 
@@ -133,20 +117,14 @@ export const updateUsername = async (publicId, newUsername) => {
 		const canChange = Date.now() - dbDate.getTime() >= MS_IN_30_DAYS;
 
 		if (!canChange) {
-			throw new ApiError(
-				400,
-				"Username cannot be changed before 30 days",
-			);
+			throw new ApiError(400, "Username cannot be changed before 30 days");
 		}
 	}
 	user.username = newUsername;
 	user.usernameLastChangedAt = new Date();
 	await user.save();
 	return {
-		user: {
-			username: user.username,
-			usernameLastChangedAt: user.usernameLastChangedAt,
-		},
+		user: toUsernameUpdateDTO(user),
 	};
 };
 
@@ -167,9 +145,7 @@ export const updateAvatar = async (publicId, imageURL, imagePublicId) => {
 		throw new ApiError(404, "User not found");
 	}
 	return {
-		user: {
-			profilePic: user.profilePic,
-		},
+		user: toAvatarUpdateDTO(user),
 	};
 };
 
@@ -185,15 +161,26 @@ export const getUserName = async (publicId) => {
 	};
 };
 
-export const listUsersBySearch = async ({
-	q,
-	skills,
-	developerType,
-	sort,
-	page,
-	limit,
-}) => {
-	const filter = {};
+export const userDiscoveryQuery = (filter, order) =>
+	userModel
+		.find(filter)
+		.select(
+			"publicId username name profilePic bio education externalLinks skills wantToLearn developerType -_id",
+		)
+		.populate({
+			path: "skills.skill wantToLearn.skill",
+			select: "publicId name category icon -_id",
+		})
+		.sort({ ...order, _id: 1 })
+		.collation({ locale: "en", strength: 2 })
+		.lean();
+
+export const listUsersBySearch = async (
+	{ q, skills, developerType, mode = "collaboration", sort, page, limit },
+	viewer,
+) => {
+	const context = await matchingContext(viewer, mode, sort);
+	const filter = viewer ? { _id: { $ne: viewer._id } } : {};
 
 	if (q) {
 		const queryRegex = new RegExp(escapeRegex(q), "i");
@@ -218,35 +205,15 @@ export const listUsersBySearch = async ({
 		});
 	}
 
-	const skip = (page - 1) * limit;
-
-	const query = userModel
-		.find(filter)
-		.select(
-			"publicId username name profilePic bio education externalLinks skills wantToLearn developerType -_id",
-		)
-		.populate({
-			path: "skills.skill wantToLearn.skill",
-			select: "publicId name category icon -_id",
-		})
-		.sort(sortOptions[sort])
-		.collation({ locale: "en", strength: 2 })
-		.skip(skip)
-		.limit(limit)
-		.lean();
-
-	const [users, total] = await Promise.all([
+	const query = userDiscoveryQuery(filter, sortOptions[sort]);
+	const { items, ...meta } = await searchPage({
 		query,
-		userModel.countDocuments(filter),
-	]);
-
-	return {
-		users: users.map(formatPublicUser),
-		pagination: {
-			page,
-			limit,
-			total,
-			totalPages: Math.ceil(total / limit),
-		},
-	};
+		filter,
+		page,
+		limit,
+		context,
+		match: developerMatch,
+		toDTO: toUserSearchDTO,
+	});
+	return { users: items, ...meta };
 };

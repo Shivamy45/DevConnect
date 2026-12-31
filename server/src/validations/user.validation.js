@@ -3,16 +3,14 @@ import { publicIdValueSchema } from "./common.validation.js";
 
 const skillPublicIdSchema = publicIdValueSchema("SKL_", "skill");
 
-const pageSchema = z.coerce.number().int().min(1).default(1);
+const pageSchema = z.coerce.number().int().min(1).max(1000).default(1);
 const limitSchema = z.coerce.number().int().min(1).max(50).default(10);
 
 const skillLevelSchema = z
 	.string()
 	.trim()
 	.toUpperCase()
-	.pipe(
-		z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "ANY"]).default("ANY"),
-	);
+	.pipe(z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]));
 
 const developerTypeSchema = z
 	.string()
@@ -27,32 +25,16 @@ export const updateProfileSchema = z
 				name: z
 					.string()
 					.trim()
-					.regex(
-						/^[A-Za-z\s]+$/,
-						"Name can only contain letters and spaces",
-					)
+					.regex(/^[A-Za-z\s]+$/, "Name can only contain letters and spaces")
 					.min(3, "Name must be at least 3 characters")
 					.max(50, "Name cannot exceed 50 characters")
 					.optional(),
-				bio: z
-					.string()
-					.trim()
-					.max(300, "Bio cannot exceed 300 characters")
-					.optional(),
+				bio: z.string().trim().max(300, "Bio cannot exceed 300 characters").optional(),
 				education: z
 					.object({
 						college: z.string().trim().min(2).max(100).optional(),
-						fieldOfStudy: z
-							.string()
-							.trim()
-							.min(2)
-							.max(50)
-							.optional(),
-						graduationYear: z
-							.number()
-							.min(2026)
-							.max(2100)
-							.optional(),
+						fieldOfStudy: z.string().trim().min(2).max(50).optional(),
+						graduationYear: z.number().min(2026).max(2100).optional(),
 					})
 					.strict()
 					.optional(),
@@ -61,10 +43,7 @@ export const updateProfileSchema = z
 						z
 							.object({
 								name: z.string().trim().min(1).max(50),
-								url: z
-									.string()
-									.trim()
-									.url("Please enter a valid URL"),
+								url: z.url({ protocol: /^https?$/ }).max(2048),
 							})
 							.strict(),
 					)
@@ -91,6 +70,7 @@ export const updateProfileSchema = z
 							.strict(),
 					)
 					.max(30)
+					.max(30)
 					.optional(),
 				developerType: developerTypeSchema.optional(),
 			})
@@ -105,10 +85,7 @@ export const updateUsernameSchema = z
 				username: z
 					.string()
 					.trim()
-					.regex(
-						/^[a-z0-9_-]+$/,
-						"Username can only contain letters, numbers, _, and -",
-					)
+					.regex(/^[a-z0-9_-]+$/, "Username can only contain letters, numbers, _, and -")
 					.min(3, "Username must be at least 3 characters")
 					.max(20, "Username cannot exceed 20 characters"),
 			})
@@ -123,13 +100,24 @@ export const searchUsersSchema = z
 				q: z.string().trim().min(1).max(50).optional(),
 				skills: z
 					.array(
-						z.object({
-							skill: skillPublicIdSchema,
-							level: skillLevelSchema.default("ANY"),
-						}).strict(),
+						z
+							.object({
+								skill: skillPublicIdSchema,
+								level: z
+									.string()
+									.trim()
+									.toUpperCase()
+									.pipe(z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "ANY"]))
+									.default("ANY"),
+							})
+							.strict(),
 					)
+					.max(30)
 					.optional(),
 				developerType: developerTypeSchema.optional(),
+				mode: z
+					.enum(["collaboration", "mentorship", "exchange"])
+					.default("collaboration"),
 				sort: z
 					.enum(["best_match", "username_asc", "username_desc"])
 					.default("best_match"),
