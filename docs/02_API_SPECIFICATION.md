@@ -356,11 +356,11 @@ Developer and project search endpoints use POST requests with structured JSON re
 
 ## Compatibility scores
 
-Send the signed-in user's cookies to `POST /api/projects/search` or `POST /api/users/search`. Both default to `sort: "best_match"`. Existing filters narrow the results before scoring. The server ranks the entire filtered set before pagination. Equal scores sort by project title or username, then database ID. Developer search excludes the signed-in user.
+Send the signed-in user's cookies to `POST /api/projects/search` or `POST /api/users/search`. Both default to `sort: "best_match"`. Existing filters narrow the results before scoring. Best match ranks the entire filtered set before pagination. Date and username sorts keep the requested order and calculate compatibility only for the returned page. Equal scores sort by project title or username, then database ID. Developer search excludes the signed-in user.
 
-`data.matching` reports `mode`, `personalized` and `reason`. When personalization is off, ordinary search remains available and results omit `match`. Reasons are `SIGN_IN_REQUIRED`, `ADD_SKILLS`, `ADD_LEARNING_GOALS` or `EXPLICIT_SORT`. At least one skill with a level is required. Mentorship and exchange also require a learning goal above the viewer's current level.
+`data.matching` reports `mode`, `personalized` and `reason`. When personalization is off, ordinary search remains available and results omit `match`. Reasons are `SIGN_IN_REQUIRED`, `ADD_SKILLS` or `ADD_LEARNING_GOALS`. At least one skill with a level is required. Mentorship and exchange also require a learning goal above the viewer's current level.
 
-Personalized results include `match.score` from 0 to 100. A score of zero means no fit under that rule. An item with `match: null` has no applicable score and sorts after numeric results. The percentages measure skill coverage, not predicted success.
+Personalized results include `match.score` from 0 to 100. A score of zero means no fit under that rule. An item with `match: null` has no applicable score and sorts after numeric results in Best match. The percentages measure skill coverage, not predicted success.
 
 ### Projects
 

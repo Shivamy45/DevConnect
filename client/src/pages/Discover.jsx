@@ -81,15 +81,19 @@ export default function Discover() {
 	const q = params.get("q") || "",
 		status = people || bookmarks ? "" : params.get("status") || "",
 		page = Number(params.get("page")) || 1;
-	const sort =
-		(user || !["recommended", "best_match"].includes(params.get("sort"))
-			? params.get("sort")
-			: null) || (people ? "username_asc" : "newest");
 	const grid = useReflow();
 	const [expanded, expand] = useState(null);
 	const [filters, show] = useState(!!status);
 	const [search, find] = useState(q);
 	const { checking, local, error } = useDirectory(kind, saved, user?.publicId);
+	const personalized = !!user && !local && !bookmarks;
+	const ordinary = people ? ["username_asc", "username_desc"] : ["newest", "oldest"];
+	const requested = params.get("sort");
+	const sort = ordinary.includes(requested)
+		? requested
+		: personalized
+			? requested === "recommended" ? "recommended" : "best_match"
+			: ordinary[0];
 	function update(changes) {
 		const next = new URLSearchParams(params);
 		next.delete("page");
@@ -103,9 +107,9 @@ export default function Discover() {
 		people && ["mentorship", "exchange"].includes(params.get("mode"))
 			? params.get("mode")
 			: "collaboration";
-	const ranked = people && user && !local && (recommended || sort === "best_match");
+	const showMode = people && personalized;
 	const request = useData(
-		checking || local || bookmarks
+		user === undefined || checking || local || bookmarks
 			? null
 			: recommended
 				? "/recommendations/" +
@@ -149,7 +153,7 @@ export default function Discover() {
 			);
 	}
 	const demo = import.meta.env.DEV && (bookmarks ? local?.some((x) => x.sample) : !!local);
-	const loading = checking || request.loading || (bookmarks && !local && !error);
+	const loading = user === undefined || checking || request.loading || (bookmarks && !local && !error);
 	return (
 		<>
 			<section className="hero">
@@ -268,7 +272,7 @@ export default function Discover() {
 							<button
 								key={v}
 								aria-pressed={status === v}
-								onClick={() => update({ status: v, sort: recommended ? "newest" : sort })}
+								onClick={() => update({ status: v, sort: recommended ? null : sort })}
 							>
 								{name}
 							</button>
@@ -276,7 +280,7 @@ export default function Discover() {
 					</div>
 				)}
 				<div className="meta row">
-					{ranked && (
+					{showMode && (
 						<Choice
 							compact
 							label="Match type"
@@ -288,6 +292,13 @@ export default function Discover() {
 							]}
 							onChange={(value) => update({ mode: value })}
 						/>
+					)}
+					{personalized && ["ADD_SKILLS", "ADD_LEARNING_GOALS"].includes(request.data?.matching?.reason) && (
+						<Link to="/settings/skills">
+							{request.data.matching.reason === "ADD_SKILLS"
+								? "Add skills to see match percentages"
+								: "Add learning goals to see matches for this mode"}
+						</Link>
 					)}
 					{demo && (
 						<small>

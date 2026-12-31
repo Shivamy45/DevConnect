@@ -596,8 +596,15 @@ test("project ranking precedes pagination, respects weights and ignores unavaila
 	);
 	assert.deepEqual((await search({ page: 9 })).projects, []);
 	const ordinary = await search({ sort: "oldest" });
-	assert.equal(ordinary.matching.reason, "EXPLICIT_SORT");
-	assert.equal(ordinary.projects[0].match, undefined);
+	assert.equal(ordinary.matching.personalized, true);
+	assert.equal(ordinary.projects[0].publicId, low.publicId);
+	assert.equal(ordinary.projects[0].match.score, 0);
+	const newest = await search({ sort: "newest", page: 2, limit: 1 });
+	assert.equal(newest.projects[0].publicId, top.publicId);
+	assert.equal(newest.projects[0].match.score, 100);
+	const guest = await discover("projects", null, { q: "FitDemo", sort: "oldest" });
+	assert.equal(guest.matching.reason, "SIGN_IN_REQUIRED");
+	assert.equal(guest.projects[0].match, undefined);
 	assert.ok(!JSON.stringify(all).includes("userId"));
 	await setProfile(bob, [rated(js)]);
 	const joined = await discover("projects", bob, { q: "FitDemo Beta" });
@@ -634,6 +641,13 @@ test("collaboration, one-way mentorship and mutual exchange give distinct rankin
 		[100, 100, 50],
 	);
 	assert.equal(mentoring.users[0].publicId, mentor.publicId);
+	for (const sort of ["username_asc", "username_desc"]) {
+		const alphabetical = await search({ sort, mode: "mentorship" });
+		const expected = sort === "username_asc" ? [mentor, peer, swap] : [swap, peer, mentor];
+		assert.deepEqual(alphabetical.users.map((u) => u.publicId), expected.map((u) => u.publicId));
+		for (const row of alphabetical.users)
+			assert.deepEqual(row.match, mentoring.users.find((u) => u.publicId === row.publicId).match);
+	}
 	const exchange = await search({ mode: "exchange", limit: 1 });
 	const winner = exchange.users[0];
 	assert.equal(winner.publicId, swap.publicId);

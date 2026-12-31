@@ -34,13 +34,12 @@ export async function loadProfile(viewer) {
 }
 
 export async function matchingContext(viewer, mode, sort) {
-	const person = sort === "best_match" ? await loadProfile(viewer) : null;
-	return modeContext(person, mode, sort);
+	const context = modeContext(await loadProfile(viewer), mode);
+	return { ...context, rankByScore: sort === "best_match" };
 }
 
-export function modeContext(person, mode, sort = "best_match") {
+export function modeContext(person, mode) {
 	const fallback = (reason) => ({ matching: { mode, personalized: false, reason } });
-	if (sort !== "best_match") return fallback("EXPLICIT_SORT");
 	if (!person) return fallback("SIGN_IN_REQUIRED");
 	if (!person.known.size) return fallback("ADD_SKILLS");
 	if (["mentorship", "exchange"].includes(mode) && !person.goals.size)
@@ -183,12 +182,16 @@ export function rankedPage(matching, page, limit, toDTO) {
 
 export async function searchPage({ query, filter, page, limit, context, match, toDTO }) {
 	const { person, matching } = context;
-	if (!person) {
+	if (!person || !context.rankByScore) {
+		// Ordinary sorts keep database ordering and score only the requested page.
 		const [rows, total] = await Promise.all([
 			query.skip((page - 1) * limit).limit(limit),
 			query.model.countDocuments(filter),
 		]);
-		return pageResult(rows.map(toDTO), matching, page, limit, total);
+		const items = rows.map((row) =>
+			person ? { ...toDTO(row), match: match(person, row, matching.mode) } : toDTO(row),
+		);
+		return pageResult(items, matching, page, limit, total);
 	}
 	const ranking = rankedPage(matching, page, limit, toDTO);
 	for await (const row of query.cursor({ batchSize: 100 })) {
