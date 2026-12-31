@@ -1,0 +1,79 @@
+.github {
+	min-width: 0;
+	align-items: stretch;
+}
+.github > p,
+.github details p {
+	line-height: 1.75;
+	max-width: 75ch;
+}
+.github > button,
+.github > .button,
+.github .work-toggle,
+.github details button {
+	align-self: flex-start;
+}
+.github .work-line,
+.gh-actions,
+.gh-events .row {
+	flex-wrap: wrap;
+}
+.github .grow,
+.gh-events b {
+	overflow-wrap: anywhere;
+}
+.github .grow {
+	flex-basis: 220px;
+}
+.gh-events .grow {
+	flex-basis: 56%;
+}
+.gh-events time {
+	font-size: 12px;
+	color: var(--soft);
+}
+.gh-events svg,
+.github h2 a,
+.gh-hook a {
+	color: var(--violet);
+}
+.gh-hook {
+	border-block: 1px solid var(--line);
+	padding: 16px 0;
+}
+.gh-hook summary {
+	cursor: pointer;
+	color: var(--soft);
+}
+.gh-hook .stack {
+	margin-top: 18px;
+}
+.gh-hook input {
+	max-width: 720px;
+}
+.gh-profile {
+	margin: 26px 0;
+}
+.gh-profile h2 {
+	margin-bottom: 8px;
+}
+@media (max-width: 520px) {
+	.github .work-toggle button {
+		font-size: 12px;
+		padding: 0 9px;
+	}
+	.gh-events .row {
+		gap: 8px;
+	}
+	.gh-events time {
+		margin-left: 26px;
+	}
+	.gh-events .grow {
+		flex-basis: 80%;
+	}
+}
+.project-split .repository-url {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
