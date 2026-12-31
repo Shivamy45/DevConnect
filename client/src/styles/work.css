@@ -384,14 +384,6 @@ progress::-moz-progress-bar {
 .heat-box small i {
 	width: 11px;
 }
-@media (min-width: 1450px) {
-	.grid-list {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-	.connections-grid {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
 @media (max-width: 1160px) and (min-width: 821px) {
 	nav {
 		gap: 15px;

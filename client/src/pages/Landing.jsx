@@ -160,7 +160,7 @@ export default function Landing() {
 	const { data, loading } = useData("/projects/search", {
 		status: "OPEN",
 		sort: "newest",
-		limit: 3,
+		limit: 4,
 	});
 	const projects = data?.projects || [];
 	return (

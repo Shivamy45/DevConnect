@@ -11,9 +11,6 @@
 	.discovery-layout .directory-results {
 		grid-area: 1/1;
 	}
-	.discovery-layout .grid-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 	aside.matches {
 		grid-area: 1/2;
 		border-left: 1px solid var(--line);
@@ -25,11 +22,6 @@
 		overflow: auto;
 		scrollbar-width: thin;
 		overscroll-behavior: contain;
-	}
-}
-@media (min-width: 1410px) {
-	.discovery-layout .grid-list {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 .matches {

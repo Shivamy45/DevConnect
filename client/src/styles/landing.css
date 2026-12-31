@@ -110,7 +110,6 @@
 	color: var(--violet);
 	font-weight: 650;
 }
-.landing .grid-list,
 .landing-guide ol {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -152,7 +151,6 @@
 	}
 }
 @media (max-width: 1000px) {
-	.landing .grid-list,
 	.landing-guide ol {
 		grid-template-columns: 1fr;
 		gap: 18px;
