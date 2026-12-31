@@ -14,7 +14,8 @@ import {
 import { io } from "socket.io-client";
 import { api, refresh, environment } from "./services/api";
 import { Context, useApp } from "./context/app";
-import { Avatar, Feedback } from "./components/Common";
+import AccountMenu from "./components/AccountMenu";
+import { Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
 
 import { Account } from "./pages/Account";
@@ -79,9 +80,7 @@ function Header() {
 								<Bell />
 								{count > 0 && <b>{count}</b>}
 							</Link>
-							<Link to={"/profile/" + user.username} aria-label="My profile">
-								<Avatar person={user} />
-							</Link>
+							<AccountMenu closeNavigation={() => show(false)} />
 						</>
 					) : (
 						<>

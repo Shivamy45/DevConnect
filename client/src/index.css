@@ -831,8 +831,7 @@ button.picker[data-state="open"] {
 	display: grid;
 	gap: 5px;
 }
-.settings-tabs a,
-.logout {
+.settings-tabs a {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -845,11 +844,6 @@ button.picker[data-state="open"] {
 .settings-tabs a:hover {
 	background: #292238;
 	color: #cbb5ff;
-}
-.logout {
-	border: 0;
-	background: none;
-	margin-top: 24px;
 }
 .settings-body {
 	min-width: 0;
@@ -1035,9 +1029,6 @@ dialog form.stack {
 	}
 	.identity {
 		padding: 0;
-	}
-	.logout {
-		margin: 0;
 	}
 	.settings-tabs {
 		grid-column: 1/-1;
@@ -1273,5 +1264,71 @@ dialog form.stack {
 	}
 	.primary:active:not(:disabled) {
 		transform: scale(0.975);
+	}
+}
+
+.account-menu {
+	position: relative;
+}
+.account-menu > button {
+	background: none;
+	border: none;
+	padding: 2px;
+	gap: 4px;
+}
+.account-menu > button svg {
+	width: 14px;
+	color: var(--soft);
+}
+.account-menu [aria-expanded="true"] svg {
+	transform: rotate(180deg);
+}
+#account-links {
+	position: absolute;
+	top: calc(100% + 10px);
+	right: 0;
+	width: min(242px, 76vw);
+	padding: 6px;
+	border: 1px solid #413e50;
+	border-radius: 14px;
+	background: #1e1d27;
+	box-shadow: 0 18px 50px #06050d80;
+}
+.account-name {
+	padding: 10px 12px 14px;
+	border-bottom: 1px solid var(--line);
+	overflow-wrap: anywhere;
+	margin-bottom: 5px;
+}
+.account-name small {
+	display: block;
+	margin-top: 3px;
+}
+#account-links :is(a, button) {
+	display: flex;
+	align-items: center;
+	justify-content: start;
+	gap: 12px;
+	width: 100%;
+	padding: 0 12px;
+	min-height: 44px;
+	border-radius: 9px;
+	background: none;
+	border: none;
+	font: inherit;
+}
+#account-links button {
+	color: #ffaba7;
+}
+#account-links :is(a, button):hover {
+	background: #ffffff0c;
+}
+#account-links p {
+	padding: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	#account-links {
+		transform-origin: top right;
+		animation: open-layer .2s var(--ease-out);
 	}
 }

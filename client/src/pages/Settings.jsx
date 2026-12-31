@@ -10,7 +10,6 @@ import {
 	Trash2,
 	Smartphone,
 	Monitor,
-	LogOut,
 } from "lucide-react";
 import { useApp } from "../context/app";
 import { api, useData } from "../services/api";
@@ -34,7 +33,6 @@ export default function Settings() {
 	const navigate = useNavigate();
 	const { user } = useApp();
 	const [key, title, , Screen] = sections.find(([id]) => id === section) || sections[0];
-	const exit = useExit();
 	return (
 		<main className="settings wrap">
 			<aside>
@@ -66,20 +64,6 @@ export default function Settings() {
 						</Link>
 					))}
 				</div>
-				<button
-					className="logout"
-					onClick={async () => {
-						try {
-							await api("/auth/logout", "POST");
-							exit();
-						} catch (e) {
-							window.alert(e.message);
-						}
-					}}
-				>
-					<LogOut />
-					Log out
-				</button>
 			</aside>
 			<section className="settings-body">
 				{key !== "profile" && <h1>{title}</h1>}

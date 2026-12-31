@@ -312,8 +312,3 @@ button.portrait {
 		gap: 8px;
 	}
 }
-@media (max-width: 820px) {
-	.settings aside .logout {
-		grid-area: 1 / 2;
-	}
-}
