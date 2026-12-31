@@ -17,7 +17,7 @@
 	gap: 5%;
 }
 .auth-art {
-	background: url(/ridgeline.png) center / cover;
+	background: url(/ridgeline.png) 78% center / cover;
 	image-rendering: pixelated;
 	border-radius: 16px;
 	min-height: 65vh;
