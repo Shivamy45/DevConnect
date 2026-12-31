@@ -19,6 +19,7 @@ import { Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
 
 import { Account } from "./pages/Account";
+const Landing = lazy(() => import("./pages/Landing"));
 const details = () => import("./pages/Details");
 const Profile = lazy(() => details().then((m) => ({ default: m.Profile })));
 const Project = lazy(() => details().then((m) => ({ default: m.Project })));
@@ -47,9 +48,14 @@ function Header() {
 					<span aria-hidden>&lt;/&gt;</span>DevConnect
 				</Link>
 				<nav className={open ? "open" : ""} aria-label="Main">
-					{[
+					{!user ? (
+						<>
+							<Link to="/discover" onClick={() => show(false)}><FolderKanban /> Projects</Link>
+							<Link to="/discover?tab=users" onClick={() => show(false)}><Users /> Developers</Link>
+						</>
+					) : [
 						["/discover", "Discover", Compass],
-						...(user ? [["/dashboard", "Dashboard", LayoutDashboard]] : []),
+						["/dashboard", "Dashboard", LayoutDashboard],
 						["/projects", "My projects", FolderKanban],
 						["/network", "Network", Users],
 						["/messages", "Messages", MessagesSquare],
@@ -115,13 +121,19 @@ function Private({ children }) {
 	);
 }
 function Directory() {
-	const { search } = useLocation();
+	const { search, pathname } = useLocation();
+	const { user } = useApp();
+	if (user === undefined) return <Feedback loading />;
+	if (!user && pathname === "/") {
+		const params = new URLSearchParams(search);
+		if (!["tab", "q", "sort", "status", "page"].some((key) => params.has(key))) return <Landing />;
+	}
 	return <Discover key={new URLSearchParams(search).get("q") || ""} />;
 }
 function NotFound() {
 	return (
 		<Feedback>
-			Page unavailable. <Link to="/">Back to discovery</Link>
+			Page unavailable. <Link to="/discover">Back to discovery</Link>
 		</Feedback>
 	);
 }
