@@ -1,9 +1,11 @@
+import { Orbit, List } from "lucide-react";
 import Confirm from "../components/Confirm";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, useData } from "../services/api";
 import { useApp } from "../context/app";
 import { Avatar, Card, Feedback, Pager, Time } from "../components/Common";
+const ConnectionMap = lazy(() => import("../components/ConnectionMap"));
 function MessageContact({ person }) {
 	const navigate = useNavigate();
 	const [busy, setBusy] = useState(false);
@@ -48,6 +50,8 @@ export function Lists({ kind }) {
 	const view = Object.hasOwn(views, params.get("view")) ? params.get("view") : "connections";
 	const network = kind === "network",
 		inbox = kind === "notifications";
+	const connections = network && view === "connections";
+	const [map, showMap] = useState(true);
 	const collab = view.includes("/");
 	const base = collab ? "/collaboration-requests" : "/connections";
 	const path = network
@@ -58,7 +62,11 @@ export function Lists({ kind }) {
 				projects: "/users/me/projects",
 				notifications: "/notifications",
 			}[kind];
-	const data = useData(path + "?page=" + (params.get("page") || 1), null, version);
+	const data = useData(
+		path + (connections ? "?limit=8&page=" : "?page=") + (params.get("page") || 1),
+		null,
+		version,
+	);
 	useEffect(() => {
 		const sync = () => reload((v) => v + 1);
 		socket?.on("notifications:updated", sync);
@@ -76,6 +84,22 @@ export function Lists({ kind }) {
 			fail(e.message);
 		}
 	}
+	function actions(row, person) {
+		return (
+			<div className="contact-actions row">
+				<MessageContact person={person} />
+				<Confirm
+					trigger="Remove"
+					title={"Remove " + person.name + "?"}
+					description="You’ll no longer be connected."
+					action={async () => {
+						await api("/connections/" + row.publicId, "DELETE");
+						reload((v) => v + 1);
+					}}
+				/>
+			</div>
+		);
+	}
 	return (
 		<main className="wrap section">
 			<div className="row">
@@ -88,6 +112,16 @@ export function Lists({ kind }) {
 						}[kind]
 					}
 				</h1>
+				{connections && (
+					<div className="work-toggle" role="group" aria-label="Connection view">
+						<button aria-pressed={map} onClick={() => showMap(true)}>
+							<Orbit /> Map
+						</button>
+						<button aria-pressed={!map} onClick={() => showMap(false)}>
+							<List /> List
+						</button>
+					</div>
+				)}
 				{kind === "projects" && (
 					<Link className="button primary" to="/projects/new">
 						New project
@@ -107,7 +141,11 @@ export function Lists({ kind }) {
 				</div>
 			)}
 			{error && <p role="alert">{error}</p>}
-			{rows.length ? (
+			{rows.length && connections && map ? (
+				<Suspense fallback={<Feedback loading kind="rows" />}>
+					<ConnectionMap rows={rows} user={user} actions={actions} />
+				</Suspense>
+			) : rows.length ? (
 				<div
 					className={
 						kind === "projects"
@@ -144,9 +182,7 @@ export function Lists({ kind }) {
 									</Link>
 									<Time date={row.createdAt} />
 									{!row.isRead && (
-										<button onClick={() => mutate(path + "/" + id + "/read")}>
-											Mark read
-										</button>
+										<button onClick={() => mutate(path + "/" + id + "/read")}>Mark read</button>
 									)}
 								</div>
 							);
@@ -159,41 +195,20 @@ export function Lists({ kind }) {
 									{row.project && (
 										<>
 											{" "}
-											·{" "}
-											<Link to={"/projects/" + row.project.publicId}>
-												{row.project.title}
-											</Link>
+											· <Link to={"/projects/" + row.project.publicId}>{row.project.title}</Link>
 										</>
 									)}
 									{row.openingTitle && <small>Role · {row.openingTitle}</small>}
-									<small>
-										{view === "connections" ? "@" + person?.username : row.message}
-									</small>
+									<small>{view === "connections" ? "@" + person?.username : row.message}</small>
 								</div>
 								{row.status.toLowerCase() === "pending" ? (
-									(view.endsWith("incoming") ? ["accept", "reject"] : ["cancel"]).map(
-										(action) => (
-											<button
-												key={action}
-												onClick={() => mutate(base + "/" + id + "/" + action)}
-											>
-												{action === "cancel" && !collab ? "Cancel connection" : action}
-											</button>
-										),
-									)
+									(view.endsWith("incoming") ? ["accept", "reject"] : ["cancel"]).map((action) => (
+										<button key={action} onClick={() => mutate(base + "/" + id + "/" + action)}>
+											{action === "cancel" && !collab ? "Cancel connection" : action}
+										</button>
+									))
 								) : view === "connections" ? (
-									<div className="contact-actions row">
-										<MessageContact person={person} />
-										<Confirm
-											trigger="Remove"
-											title={"Remove " + person.name + "?"}
-											description="You’ll no longer be connected."
-											action={async () => {
-												await api("/connections/" + id, "DELETE");
-												reload((v) => v + 1);
-											}}
-										/>
-									</div>
+									actions(row, person)
 								) : (
 									<small>{row.status.toLowerCase()}</small>
 								)}
