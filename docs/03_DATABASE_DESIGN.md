@@ -144,20 +144,23 @@ Conversation
 
 ### Conversations
 
-| Field        | Type       | Notes                  |
-| ------------ | ---------- | ---------------------- |
-| publicId     | String     | Unique, Required       |
-| participants | ObjectId[] | Ref[], Required        |
-| project      | ObjectId   | Ref(Project), Optional |
+Each Project is its own conversation. The owner and members determine access. Project fields chatSequence and lastMessageAt track activity. ownerReadThrough and members[].readThrough store read positions. Rooms store direct and named group conversations with the same membership and read fields. A sparse unique pairKey prevents duplicate direct chats.
 
 ### Messages
 
-| Field        | Type     | Notes         |
-| ------------ | -------- | ------------- |
-| conversation | ObjectId | Ref, Required |
-| sender       | ObjectId | Ref, Required |
-| content      | String   | Required      |
-| createdAt    | Date     | Auto          |
+| Field | Type | Purpose |
+| --- | --- | --- |
+| publicId | String | Unique MSG_ identifier |
+| project | ObjectId | Project or Room reference |
+| sequence | Number | Monotonically increasing within a conversation |
+| sender | ObjectId | User reference. Account deletion removes authored messages |
+| clientMessageId | String | Optional retry key scoped to project and sender |
+| content | String | Up to 4,000 characters |
+| links | String[] | Up to five web URLs |
+| attachment | Embedded | Optional name, size and bytes. Bytes excluded from ordinary queries |
+| createdAt, updatedAt | Date | Mongoose timestamps |
+
+The message insert and project sequence update commit together. Unique indexes cover project with sequence and project with sender and clientMessageId when supplied.
 
 ### Reviews
 
@@ -172,17 +175,18 @@ Conversation
 
 ### Notifications
 
-| Field     | Type     | Notes            |
-| --------- | -------- | ---------------- |
-| publicId  | String   | Unique, Required |
-| recipient | ObjectId | Ref, Required    |
-| actor     | ObjectId | Ref, Optional    |
-| type      | String   | Enum, Required   |
-| title     | String   | Required         |
-| message   | String   | Required         |
-| link      | String   | Optional         |
-| isRead    | Boolean  | Default: false   |
-| createdAt | Date     | Auto             |
+Each recipient has a separate document. Notification writes commit with the underlying action. Socket delivery follows commit. Title and message are generated for the response from the type, public actor information and optional project title.
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| publicId | String | Unique NTF_ identifier |
+| recipient, actor | ObjectId | Account references |
+| type | String | Event enum listed in the API specification |
+| projectPublicId, projectTitle | String | Optional project context |
+| connectionPublicId, requestPublicId | String | Optional request references |
+| messagePublicId, sequence | String, Number | Optional message and read position |
+| readAt | Date or null | Null until read. The API derives isRead from this value |
+| createdAt, updatedAt | Date | Mongoose timestamps |
 
 ---
 
@@ -195,8 +199,8 @@ Conversation
 | Skills                 | publicId, name                                          |
 | Projects               | owner, status, title (text), description (text)         |
 | Collaboration Requests | projectId, senderId, receiverId, type, status, publicId |
-| Conversations          | participants                                            |
-| Notifications          | recipient, isRead, createdAt                            |
+| Messages | project and sequence, optional client retry key |
+| Notifications          | recipient, readAt, createdAt                            |
 | Sessions               | user, expiresAt                                         |
 | Reviews                | reviewer + reviewee + project (unique)                  |
 
@@ -238,7 +242,7 @@ Developer and project searches use structured POST request bodies. Skill publicI
 - **Project.visibility**: Public, Private
 - **CollaborationRequest.type**: APPLICATION, INVITATION
 - **CollaborationRequest.status**: PENDING, ACCEPTED, REJECTED, CANCELLED
-- **Notification.type**: CollaborationRequest, RequestAccepted, RequestRejected, Message, Review
+- **Notification.type** follows the event list in the API specification.
 - **ExperienceLevel**: Beginner, Intermediate, Advanced
 - **Skill.level**: Beginner, Intermediate, Advanced
 
@@ -267,3 +271,7 @@ Users
 # 10. Summary
 
 The database is organized around developer networking, project collaboration, and communication. Collections remain loosely coupled through references, expose public identifiers for external APIs, and use indexes for efficient lookups. The schema supports both one-to-one developer connections and one-to-many project collaboration while remaining extensible for future features.
+
+### Project boards
+
+The optional project.board field contains revision, tasks and milestones. Existing projects start with revision zero and empty lists. Boards are excluded from default queries. Each update checks project version and status and increments the board revision and project version atomically. The limits are 500 tasks and 100 milestones per project. Project deletion removes the embedded board. Removing a member or deleting their account clears assignments on surviving boards. Completion dates track the current done state and clear on reopening. Profile activity reflects current public memberships and assignments.
