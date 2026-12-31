@@ -33,7 +33,8 @@ const validate = (schema) => {
 		if (!result.success) return next(result.error);
 
 		for (const part of requestParts) {
-			req[part] = result.data[part];
+			if (part === "query") req.validatedQuery = result.data.query;
+			else req[part] = result.data[part];
 		}
 
 		next();

@@ -2,31 +2,42 @@
 	"name": "server",
 	"version": "1.0.0",
 	"description": "",
-	"main": "app.js",
+	"main": "server.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"test": "node --test",
 		"dev": "nodemon server.js",
-		"start": "node server.js"
+		"dev:replica": "node scripts/local.js",
+		"start": "node server.js",
+		"check:env": "node scripts/check-env.js",
+		"demo": "node scripts/demo.js"
 	},
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
 	"type": "module",
 	"dependencies": {
-		"@cloudinary/url-gen": "^1.22.0",
 		"bcrypt": "^6.0.0",
 		"cloudinary": "^2.10.0",
 		"cookie-parser": "^1.4.7",
+		"cors": "^2.8.6",
 		"dotenv": "^17.4.2",
 		"express": "^5.2.1",
-		"express-useragent": "^2.2.1",
+		"express-rate-limit": "^8.7.6",
+		"helmet": "^9.0.0",
 		"jsonwebtoken": "^9.0.3",
 		"mongoose": "^9.7.4",
 		"multer": "^2.2.0",
 		"nanoid": "^5.1.16",
+		"nodemailer": "^11.4.1",
+		"sharp": "^0.35.6",
+		"socket.io": "^4.8.4",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
-		"nodemon": "^3.1.14"
+		"nodemon": "^3.1.14",
+		"socket.io-client": "^4.8.4"
+	},
+	"engines": {
+		"node": ">=22.18.0"
 	}
 }
