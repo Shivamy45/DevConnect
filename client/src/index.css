@@ -803,8 +803,7 @@ button.picker[data-state="open"] {
 		animation: reveal 0.14s ease-out;
 	}
 }
-.settings,
-.team-screen {
+.settings {
 	max-width: 1000px;
 	margin: 56px auto;
 }
@@ -849,8 +848,7 @@ button.picker[data-state="open"] {
 	min-width: 0;
 	max-width: 620px;
 }
-.settings-body h1,
-.team-screen h1 {
+.settings-body h1 {
 	margin-bottom: 20px;
 }
 .settings-body h2 {
@@ -866,8 +864,7 @@ button.picker[data-state="open"] {
 .settings-body .list svg {
 	color: var(--violet);
 }
-.settings-body form > button,
-.team-screen form > button {
+.settings-body form > button {
 	align-self: start;
 }
 .stack input,
@@ -886,8 +883,7 @@ button.picker[data-state="open"] {
 	padding: 0;
 	margin-bottom: 10px;
 }
-.note a,
-.team-screen a {
+.note a {
 	color: var(--violet);
 }
 .warn {
@@ -969,38 +965,8 @@ dialog form.stack {
 .skill-line button.icon {
 	color: var(--mute);
 }
-.team-screen h1 {
-	margin-top: 14px;
-	margin-bottom: 34px;
-}
-.team-columns {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 7%;
-}
-.team-columns > section {
-	min-width: 0;
-}
-.team-columns .list {
-	margin: 12px 0 24px;
-}
-.team-columns .list a {
-	color: inherit;
-	font-weight: 650;
-}
-.team-columns .stack a {
-	align-self: start;
-}
-.team-columns section > p {
-	margin-top: 12px;
-}
 .actions {
 	flex-wrap: wrap;
-}
-.team-screen .actions {
-	margin-top: 30px;
-	padding-top: 25px;
-	border-top: 1px solid var(--line);
 }
 .suggestions {
 	display: grid;
@@ -1014,8 +980,7 @@ dialog form.stack {
 	overflow-wrap: anywhere;
 }
 @media (max-width: 820px) {
-	.settings,
-	.team-screen {
+	.settings {
 		margin: 27px auto;
 	}
 	.settings {
@@ -1048,10 +1013,6 @@ dialog form.stack {
 	}
 	.settings-body h1 {
 		font-size: 26px;
-	}
-	.team-columns {
-		grid-template-columns: 1fr;
-		gap: 30px;
 	}
 }
 @media (max-width: 610px) {
