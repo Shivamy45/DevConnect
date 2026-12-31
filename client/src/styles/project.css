@@ -1,0 +1,210 @@
+.project-layout .project-title {
+	gap: 20px;
+	margin-bottom: 30px;
+}
+.project-title .mark {
+	width: 68px;
+	height: 68px;
+	border-radius: 18px;
+}
+.project-title .mark svg {
+	width: 34px;
+	height: 34px;
+}
+.project-title h1 {
+	font-size: clamp(28px, 3vw, 46px);
+	line-height: 1.15;
+	letter-spacing: -0.05em;
+}
+.project-title .grow .row {
+	margin-top: 9px;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+}
+.project-layout h2,
+.project-roles legend {
+	font-size: 22px;
+	letter-spacing: -0.035em;
+	font-weight: 750;
+}
+.project-overview {
+	display: grid;
+	gap: 32px;
+	grid-template-columns: minmax(0, 1fr);
+}
+.project-overview .copy {
+	margin-top: 10px;
+	color: #dedde8;
+	max-width: 76ch;
+}
+.project-overview h3 {
+	margin: 24px 0 10px;
+	font-weight: 650;
+	font-size: 15px;
+}
+.project-overview .tags span {
+	padding: 6px 12px;
+	font-size: 14px;
+	background: #272235;
+	color: #d8c8ff;
+}
+.project-links {
+	display: flex;
+	gap: 18px;
+	flex-wrap: wrap;
+	margin-top: 18px;
+}
+.project-links:empty {
+	display: none;
+}
+.project-links a {
+	gap: 5px;
+	color: var(--violet);
+}
+.project-roles {
+	min-width: 0;
+}
+.project-roles legend {
+	margin-bottom: 16px;
+}
+.project-roles label {
+	display: flex;
+	align-items: baseline;
+	gap: 14px;
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: var(--panel);
+	overflow-wrap: anywhere;
+}
+.project-roles label + label {
+	margin-top: 12px;
+}
+.project-roles input {
+	width: 17px;
+	height: 17px;
+	accent-color: #b297ff;
+	flex: none;
+	align-self: flex-start;
+	margin-top: 4px;
+}
+.project-roles label:has(input) {
+	cursor: pointer;
+	transition:
+		background-color 0.2s,
+		border-color 0.2s;
+}
+.project-roles label:has(input):hover {
+	border-color: #836cae;
+}
+.project-roles label:has(:checked) {
+	background: #252036;
+	border-color: #ac8efa;
+}
+.project-roles strong,
+.team-roster strong {
+	display: block;
+	font-size: 16px;
+}
+.project-roles .grow > small,
+.team-roster .grow small {
+	display: block;
+	margin-top: 4px;
+}
+.role-skill {
+	display: flex;
+	align-items: baseline;
+	gap: 4px 14px;
+	flex-wrap: wrap;
+	color: var(--soft);
+	margin-top: 9px;
+}
+.role-skill span:first-child {
+	color: #dac8ff;
+	font-weight: 650;
+}
+.role-skill span:nth-child(2) {
+	text-transform: capitalize;
+}
+.team-roster progress {
+	margin: 12px 0 6px;
+	height: 6px;
+	width: 100%;
+	display: block;
+	accent-color: var(--violet);
+}
+.team-roster a {
+	padding: 15px 0;
+	overflow-wrap: anywhere;
+}
+.team-roster a + a {
+	border-top: 1px solid var(--line);
+}
+.team-roster svg {
+	color: var(--mute);
+}
+.team-roster a:hover svg {
+	color: var(--violet);
+}
+.project-split aside form.stack {
+	margin: 0;
+	gap: 16px;
+	border-top: 1px solid var(--line);
+	padding-top: 24px;
+}
+.project-split input[type="hidden"] {
+	display: none;
+}
+.chosen-role {
+	color: var(--soft);
+}
+.chosen-role strong {
+	color: var(--violet);
+}
+@media (min-width: 901px) {
+	.project-layout .project-split {
+		grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+		gap: clamp(36px, 5vw, 88px);
+	}
+}
+@media (max-width: 900px) {
+	.project-layout .project-split {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+	.project-layout .project-split aside {
+		padding: 24px 0 0;
+		border: none;
+		border-top: 1px solid var(--line);
+	}
+}
+@media (max-width: 560px) {
+	.project-layout .project-title {
+		gap: 12px;
+		align-items: start;
+		margin-bottom: 20px;
+	}
+	.project-title .mark {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+	}
+	.project-title .mark svg {
+		width: 24px;
+		height: 24px;
+	}
+	.project-title .grow .row {
+		font-size: 13px;
+	}
+	.project-roles label {
+		padding: 14px;
+		gap: 10px;
+	}
+	.role-skill {
+		gap: 4px 8px;
+		font-size: 13px;
+	}
+	.role-skill small {
+		width: 100%;
+	}
+}

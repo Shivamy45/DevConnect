@@ -1,7 +1,9 @@
 import Portfolio from "../components/Portfolio";
 import SkillPicker from "../components/SkillPicker";
 import Relationship from "../components/Relationship";
-import { RoleChoice, RoleEditor } from "./Team";
+import { ArrowUpRight } from "lucide-react";
+import "../styles/project.css";
+import { RoleEditor } from "./Team";
 import { skillRows, resolveRows } from "../services/skills";
 import Choice from "../components/Choice";
 import Confirm from "../components/Confirm";
@@ -140,6 +142,7 @@ function BoardSummary({ id }) {
 	);
 }
 export function Project() {
+	const [selection, choose] = useState(null);
 	const { id } = useParams(),
 		{ user } = useApp(),
 		go = useNavigate();
@@ -149,56 +152,137 @@ export function Project() {
 	const owner = user && item.owner?.publicId === user.publicId;
 	const joined = owner || item.members?.some((m) => m.publicId === user?.publicId);
 	const openings = item.openings.filter((o) => !o.filled);
+	const team = [item.owner, ...item.members].filter(Boolean);
+	const general = item.maxMembers - team.length - openings.length;
+	const roles =
+		general > 0
+			? [...openings, { publicId: "general", title: "General member", seats: general }]
+			: openings;
+	const recruiting = item.status === "OPEN" && roles.length > 0;
+	const canApply = recruiting && !joined && user && !item.sample;
+	const selected = roles.find((role) => role.publicId === selection) || roles[0];
 	return (
 		<main className="wrap section project-layout">
-			<div className="row">
+			<div className="row project-title">
 				<Mark item={item} />
-				<h1 className="grow">{item.title}</h1>
+				<div className="grow">
+					<h1>{item.title}</h1>
+					<div className="row">
+						<Status item={item} />
+						{item.createdAt && (
+							<small>
+								Created{" "}
+								<time dateTime={item.createdAt}>
+									{new Date(item.createdAt).toLocaleDateString(undefined, {
+										year: "numeric",
+										month: "short",
+										day: "numeric",
+									})}
+								</time>
+							</small>
+						)}
+					</div>
+				</div>
 				<Save item={item} />
 			</div>
 			<div className="project-split">
-				<section className="stack">
-					<Status item={item} />
-					<p className="copy">{item.description}</p>
-					<Tags item={item} />
-					{item.externalLinks?.map(
-						(link) =>
-							/^https?:\/\//i.test(link.url) && (
-								<a key={link.url} href={link.url} rel="noreferrer" target="_blank">
-									{link.name}
-								</a>
-							),
+				<section className="project-overview">
+					<div>
+						<h2>About the project</h2>
+						<p className="copy">{item.description}</p>
+						{!!item.requiredSkills?.length && (
+							<>
+								<h3>Skills and tools</h3>
+								<Tags item={item} />
+							</>
+						)}
+						<div className="project-links">
+							{item.externalLinks?.map(
+								(link) =>
+									/^https?:\/\//i.test(link.url) && (
+										<a
+											className="row"
+											key={link.url}
+											href={link.url}
+											rel="noreferrer"
+											target="_blank"
+										>
+											{link.name}
+											<ArrowUpRight />
+										</a>
+									),
+							)}
+							{!item.sample && !joined && <PublicRepository id={id} />}
+						</div>
+					</div>
+					{!item.sample && joined && <BoardSummary id={id} />}
+					{recruiting && (
+						<fieldset className="project-roles">
+							<legend>{canApply ? "Choose a role" : "Open roles"}</legend>
+							{roles.map((role) => (
+								<label key={role.publicId || role.title}>
+									{canApply && (
+										<input
+											type="radio"
+											name="project-role"
+											value={role.publicId}
+											checked={selected === role}
+											onChange={() => choose(role.publicId)}
+										/>
+									)}
+									<span className="grow">
+										<strong>{role.title}</strong>
+										{role.seats ? (
+											<small>Contribute across the project without a specific role.</small>
+										) : (
+											role.skills?.map(({ skill, level, weight }) => (
+												<span className="role-skill" key={skill.publicId || skill.name}>
+													<span>{skill.name}</span>
+													<span>{level.toLowerCase()}</span>
+													<small title="How much this skill counts toward matching">
+														Match weight {weight}/5
+													</small>
+												</span>
+											))
+										)}
+									</span>
+									<small>
+										{role.seats || 1} {(role.seats || 1) > 1 ? "spots" : "spot"}
+									</small>
+								</label>
+							))}
+						</fieldset>
 					)}
-					{!item.sample && (joined ? <BoardSummary id={id} /> : <PublicRepository id={id} />)}
 				</section>
 				<aside className="stack">
-					<h2>Team</h2>
-					{[item.owner, ...item.members].filter(Boolean).map((person) => (
-						<Link
-							className="row"
-							key={person.publicId}
-							to={"/profile/" + (person.sample ? person.publicId : person.username)}
-						>
-							<Avatar person={person} />
-							{person.name}
-							{person === item.owner && " (owner)"}
-						</Link>
-					))}
-					{!!openings.length && (
-						<>
-							<h2>Open roles</h2>
-							{openings.map((o) => (
-								<div key={o.publicId || o.title}>
-									<b>{o.title}</b>
-									{o.skills?.map(({ skill, level, weight }) => (
-										<p key={skill.publicId}>
-											{skill.name} · {level.toLowerCase()} · weight {weight}/5
-										</p>
-									))}
+					<div className="team-roster">
+						<div className="row">
+							<h2 className="grow">Team</h2>
+							<small>
+								{team.length} of {item.maxMembers} members
+							</small>
+						</div>
+						<progress aria-label="Team capacity" value={team.length} max={item.maxMembers} />
+						{team.map((person) => (
+							<Link
+								className="row"
+								key={person.publicId}
+								to={"/profile/" + (person.sample ? person.publicId : person.username)}
+							>
+								<Avatar person={person} />
+								<div className="grow">
+									<strong>{person.name}</strong>
+									<small>
+										{person === item.owner
+											? "Project owner"
+											: item.openings.find((o) => o.publicId === person.openingId)?.title ||
+												"Member"}
+									</small>
 								</div>
-							))}
-						</>
-					)}
+								<ArrowUpRight />
+							</Link>
+						))}
+					</div>
 					{import.meta.env.DEV && item.sample ? (
 						<small>Sample project · Applications are disabled in this preview.</small>
 					) : joined ? (
@@ -228,7 +312,7 @@ export function Project() {
 							)}
 						</>
 					) : (
-						item.status === "OPEN" &&
+						recruiting &&
 						(!user ? (
 							<Login />
 						) : (
@@ -243,10 +327,18 @@ export function Project() {
 									go("/network?view=applications/outgoing");
 								}}
 							>
-								<RoleChoice item={item} />
+								<h2>Join the team</h2>
+								<input name="openingId" type="hidden" value={selected.publicId} />
+								<p className="chosen-role">
+									Applying as <strong>{selected.title}</strong>
+								</p>
 								<label>
 									Note to the team
-									<textarea maxLength="500" name="message" />
+									<textarea
+										maxLength="500"
+										name="message"
+										placeholder="What would you like to work on?"
+									/>
 								</label>
 							</Submit>
 						))
