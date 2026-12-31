@@ -13,6 +13,9 @@ function Calendar({ dates, linked }) {
 	}, []);
 	const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 	const start = end - (51 * 7 + today.getUTCDay()) * 86400000;
+	const last = 51 * 7 + today.getUTCDay();
+	const [active, activate] = useState(last);
+	const date = new Date(start + active * 86400000);
 	const counts = new Map();
 	for (const date of dates) {
 		const key = date.slice(0, 10);
@@ -21,6 +24,17 @@ function Calendar({ dates, linked }) {
 	const total = dates.filter(
 		(date) => Date.parse(date) >= start && Date.parse(date) < end + 86400000,
 	).length;
+	const count = counts.get(date.toISOString().slice(0,10)) || 0;
+	const dayLabel = date.toLocaleDateString(undefined, { dateStyle:"medium", timeZone:"UTC" });
+	const summary = dayLabel + " · " + count + (count === 1 ? " contribution" : " contributions");
+	function navigate(event) {
+		const step = {ArrowLeft:-7, ArrowRight:7, ArrowUp:-1, ArrowDown:1, Home:-active, End:last-active}[event.key];
+		if (step === undefined) return;
+		event.preventDefault();
+		const next = Math.max(0, Math.min(last, active + step));
+		activate(next);
+		scroll.current.querySelector(".heat").children[next].scrollIntoView({block:"nearest",inline:"nearest"});
+	}
 	const cells = Array.from({ length: 364 }, (_, i) => {
 		const d = new Date(start + i * 86400000);
 		const key = d.toISOString().slice(0, 10);
@@ -30,6 +44,9 @@ function Calendar({ dates, linked }) {
 			<i
 				key={key}
 				aria-hidden="true"
+				data-current={active===i}
+				onPointerEnter={e=>{if(e.pointerType==="mouse" && i<=last) activate(i)}}
+				onClick={()=>{if(i<=last) activate(i)}}
 				title={key + " · " + n + " contributions"}
 				data-level={d > end ? "future" : Math.min(n, 4)}
 			>
@@ -45,12 +62,24 @@ function Calendar({ dates, linked }) {
 				{total} {total === 1 ? "contribution" : "contributions"} in the last 52 weeks
 			</h2>
 			<div className="heat-box">
+				<div className="activity-inspector row">
+					<strong>{summary}</strong>
+					<button type="button" onClick={() => {
+						activate(last);
+						scroll.current.scrollLeft = scroll.current.scrollWidth;
+					}}>Today</button>
+				</div>
 				<div
 					ref={scroll}
 					className="heat-scroll"
 					tabIndex={0}
-					role="region"
-					aria-label="Weekly activity calendar"
+					role="slider"
+					aria-label="Contribution date"
+					aria-valuemin={0}
+					aria-valuemax={last}
+					aria-valuenow={active}
+					aria-valuetext={summary}
+					onKeyDown={navigate}
 				>
 					<div className="heat">{cells}</div>
 				</div>

@@ -722,3 +722,26 @@ progress::-moz-progress-bar {
 		padding: 0 8px;
 	}
 }
+
+.activity-inspector {
+	justify-content: space-between;
+	margin-bottom: 12px;
+	font-variant-numeric: tabular-nums;
+	font-size: 13px;
+}
+.activity-inspector button {
+	min-height: 34px;
+}
+.heat-scroll .heat i {
+	cursor: crosshair;
+}
+.heat i[data-current="true"] {
+	outline: 2px solid #c3aeff;
+	outline-offset: 1px;
+	z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.heat i { transition: transform .14s ease-out; }
+	.heat i[data-current="true"] { transform: translateY(-2px); }
+	.portfolio .repo-grid, .portfolio .contrib { animation: open-layer .26s var(--ease-out); }
+}
