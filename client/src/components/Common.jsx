@@ -113,7 +113,7 @@ export function Card({ item }) {
 		? "/projects/" + item.publicId
 		: "/profile/" + (item.sample ? item.publicId : item.username);
 	return (
-		<article className="card">
+		<article className="card" data-flow={item.publicId}>
 			<div className="row">
 				{project ? <Mark item={item} /> : <Avatar person={item} />}
 				<div className="grow">

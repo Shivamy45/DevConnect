@@ -1,3 +1,4 @@
+import { useNavigationMotion } from "./motion/navigation";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, NavLink, Link, Navigate, useLocation } from "react-router-dom";
 import {
@@ -17,11 +18,14 @@ import { Avatar, Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
 
 import { Account } from "./pages/Account";
-import { Profile, Project, Editor } from "./pages/Details";
+const details = () => import("./pages/Details");
+const Profile = lazy(() => details().then((m) => ({ default: m.Profile })));
+const Project = lazy(() => details().then((m) => ({ default: m.Project })));
+const Editor = lazy(() => details().then((m) => ({ default: m.Editor })));
 const Work = lazy(() => import("./pages/Work"));
 const Chat = lazy(() => import("./pages/Chat"));
 const Settings = lazy(() => import("./pages/Settings"));
-import Team from "./pages/Team";
+const Team = lazy(() => import("./pages/Team"));
 import { Lists } from "./pages/Workspace";
 
 function Header() {
@@ -141,6 +145,7 @@ export default function App() {
 		}
 	});
 	const location = useLocation();
+	useNavigationMotion(location.pathname);
 	function toggle(id) {
 		const next = saved.includes(id) ? saved.filter((x) => x !== id) : [id, ...saved];
 		save(next);

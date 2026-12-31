@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import { useApp } from "../context/app";
@@ -7,6 +9,7 @@ export function Account({ mode }) {
 	const { setUser, demo } = useApp(),
 		go = useNavigate(),
 		{ state } = useLocation();
+	const [visible, reveal] = useState(false);
 	const title = {
 		login: "Log in",
 		signup: "Create account",
@@ -37,6 +40,16 @@ export function Account({ mode }) {
 	return (
 		<main className="wrap account-form">
 			<div className="narrow">
+				{(mode === "login" || mode === "signup") && (
+					<div className="auth-tabs" data-mode={mode}>
+						<Link state={state} aria-current={mode === "login" ? "page" : undefined} to="/login">
+							Log in
+						</Link>
+						<Link state={state} aria-current={mode === "signup" ? "page" : undefined} to="/signup">
+							Sign up
+						</Link>
+					</div>
+				)}
 				<h1>{title}</h1>
 				{state?.sent && <p>If your account exists, check your email for a reset code.</p>}
 				{state?.reset && <p>Password updated. Log in again.</p>}
@@ -66,30 +79,46 @@ export function Account({ mode }) {
 						</label>
 					)}
 					{mode !== "forgot" && (
-						<label>
-							{mode === "reset" ? "New password" : "Password"}
-							<input
-								type="password"
-								autoComplete={mode === "login" ? "current-password" : "new-password"}
-								name={mode === "reset" ? "newPassword" : "password"}
-								minLength="8"
-								maxLength="64"
-								required
-							/>
+						<div className="password-field">
+							<label htmlFor="auth-password">
+								{mode === "reset" ? "New password" : "Password"}
+							</label>
+							<div className="password-input">
+								<input
+									id="auth-password"
+									type={visible ? "text" : "password"}
+									aria-describedby={mode !== "login" ? "password-help" : undefined}
+									autoComplete={mode === "login" ? "current-password" : "new-password"}
+									name={mode === "reset" ? "newPassword" : "password"}
+									minLength="8"
+									maxLength="64"
+									required
+								/>
+								<button
+									type="button"
+									className="icon"
+									aria-label={visible ? "Hide password" : "Show password"}
+									onClick={() => reveal(!visible)}
+								>
+									{visible ? <EyeOff /> : <Eye />}
+								</button>
+							</div>
 							{mode !== "login" && (
-								<small>
-									Use 8–64 characters with upper and lowercase letters, a digit and a symbol
-									from !@#$%^&*.
+								<small id="password-help">
+									Use 8–64 characters with upper and lowercase letters, a digit and a symbol from
+									!@#$%^&*.
 								</small>
 							)}
-						</label>
+						</div>
 					)}
 				</Submit>
 				<div className="stack">
 					{mode === "login" && <Link to="/forgot">Forgot password?</Link>}
-					<Link state={state} to={mode === "login" ? "/signup" : "/login"}>
-						{mode === "login" ? "Create an account" : "Back to login"}
-					</Link>
+					{mode !== "login" && mode !== "signup" && (
+						<Link state={state} to="/login">
+							Back to login
+						</Link>
+					)}
 				</div>
 			</div>
 		</main>

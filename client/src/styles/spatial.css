@@ -1,0 +1,298 @@
+:root {
+	--panel: #1a1a23;
+	--line: #323240;
+	--soft: #c2c2d1;
+	--violet: #bda5ff;
+	--purple: #7145d6;
+	--ease-out: cubic-bezier(0.2, 0.8, 0.18, 1);
+}
+header {
+	background: #14141c;
+}
+header .brand span {
+	color: #bfabff;
+}
+header nav a.current {
+	color: #d5c4ff;
+}
+.hero h1 {
+	font-size: clamp(38px, 4vw, 56px);
+	letter-spacing: -0.045em;
+}
+.hero > .wrap {
+	padding-top: clamp(24px, 4vw, 66px);
+}
+.hero p {
+	font-size: 15px;
+}
+.search,
+.composer,
+.stack :is(input, textarea),
+.picker {
+	transition:
+		box-shadow 0.18s,
+		border-color 0.18s,
+		background-color 0.18s;
+}
+.search:focus-within,
+.composer:focus-within,
+.stack :is(input, textarea):focus-visible {
+	outline: 0;
+	border-color: #b197ff;
+	box-shadow: 0 0 0 4px #a582fc23;
+}
+.card,
+.ticket,
+.repo-grid > a,
+.connections-grid > .row,
+.dashboard-tile,
+.map-detail,
+.account-form .narrow {
+	background: linear-gradient(140deg, #ffffff04, transparent 56%), var(--panel);
+	border-color: #ffffff1f;
+	box-shadow:
+		inset 0 1px #ffffff05,
+		0 5px 16px #05041029;
+}
+.map-detail {
+	padding: 14px;
+	border-radius: 12px;
+}
+.card {
+	border-radius: 18px;
+}
+.card h2 {
+	font-size: 19px;
+}
+.card p {
+	color: #c1c0d2;
+}
+.card .mark,
+.card .avatar {
+	height: 50px;
+	width: 50px;
+}
+.card .tags span {
+	background: #ffffff0b;
+	border: 1px solid #ffffff0a;
+}
+.tags span {
+	white-space: normal;
+}
+:where(
+	.work-line,
+	.list > .row,
+	.settings-tabs a,
+	.contact,
+	.thread-title,
+	.team-columns .list > .row
+) {
+	transition:
+		background-color 0.18s,
+		color 0.18s,
+		box-shadow 0.18s;
+}
+:is(.list > .row, .work-line, .contact, .settings-tabs a):is(:hover, :focus-within) {
+	background-color: #a58cff0b;
+	box-shadow: inset 3px 0 #ae92ff;
+}
+.work-line,
+.list > .row {
+	padding-inline: 10px;
+}
+dialog,
+.choices {
+	box-shadow:
+		0 24px 64px #05030f88,
+		inset 0 1px #ffffff12;
+}
+dialog::backdrop {
+	background: #060510a6;
+	backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+	:is(
+		.card,
+		.ticket,
+		.repo-grid > a,
+		.connections-grid > .row,
+		.dashboard-tile,
+		.map-detail,
+		.account-form .narrow,
+		.profile-layout aside > .avatar
+	) {
+		transition:
+			transform 0.24s var(--ease-out),
+			box-shadow 0.24s,
+			border-color 0.24s;
+	}
+	[data-lit="true"] {
+		transform: perspective(1050px) translateY(-3px) var(--plane);
+		border-color: #ad95fa85;
+		box-shadow:
+			0 14px 34px #05041066,
+			inset 0 1px #ffffff16;
+		background:
+			radial-gradient(350px circle at var(--mx) var(--my), #b499ff21, transparent 100%),
+			var(--panel);
+	}
+	.profile-layout aside > .avatar[data-lit="true"] {
+		transform: perspective(850px) var(--plane) scale(1.035);
+	}
+	:is(button.primary, a.primary, .save, header .icon, .map-controls button) {
+		translate: var(--pull-x, 0px) var(--pull-y, 0px);
+		transition:
+			translate 0.18s var(--ease-out),
+			background-color 0.2s,
+			box-shadow 0.2s,
+			transform 0.16s;
+	}
+	.primary:hover:not(:disabled) {
+		box-shadow: 0 6px 18px #532aaf57;
+	}
+	:where(.work-line, .contact, .list > .row) :is(.avatar, .mark, svg) {
+		transition: transform 0.24s var(--ease-out);
+	}
+	:where(.work-line, .contact, .list > .row):hover :is(.avatar, .mark, svg) {
+		transform: scale(1.06);
+	}
+	:is(.tabs [aria-pressed="true"], .current):after {
+		animation: line-in 0.3s var(--ease-out);
+	}
+	.choices,
+	.work-editor,
+	.thread-scroll > :last-child .bubble,
+	.crop-dialog[open],
+	.map-layout,
+	.contacts {
+		animation: open-layer 0.25s var(--ease-out);
+	}
+	.work-fields label:focus-within,
+	.account-form label:focus-within {
+		color: #cbb5ff;
+	}
+	.stack input,
+	.stack textarea {
+		color: #f8f7ff;
+	}
+	:where(.profile-editor, .work-fields, .project-split, .team-columns, .settings-body)
+		.stack
+		> label {
+		transition: color 0.2s;
+	}
+	@keyframes line-in {
+		from {
+			transform: scaleX(0.2);
+			opacity: 0.25;
+		}
+	}
+	@keyframes open-layer {
+		from {
+			transform: perspective(850px) rotateX(-4deg) translateY(8px);
+			opacity: 0.35;
+		}
+	}
+}
+.account-form.wrap {
+	padding-top: clamp(26px, 7vh, 90px);
+}
+.account-form .narrow {
+	width: min(100%, 480px);
+	border: 1px solid #423b56;
+	border-radius: 24px;
+	padding: clamp(22px, 3.4vw, 40px);
+	box-shadow:
+		0 28px 80px #04031266,
+		inset 0 1px #fff1;
+}
+.account-form .narrow:not([data-lit]) {
+	background: linear-gradient(150deg, #252238, #181820 46%);
+}
+.account-form .narrow h1 {
+	font-size: clamp(28px, 4vw, 36px);
+	margin: 0 0 24px;
+}
+.auth-tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 4px;
+	border-radius: 13px;
+	background: #100f18;
+	border: 1px solid #383442;
+	margin-bottom: 30px;
+}
+.narrow .auth-tabs a {
+	padding: 11px 0;
+	text-align: center;
+	font-weight: 700;
+	color: var(--soft);
+	border-radius: 9px;
+}
+.narrow .auth-tabs [aria-current] {
+	background: #39304f;
+	color: #eee9ff;
+	box-shadow:
+		inset 0 1px #ffffff21,
+		0 2px 6px #080516;
+}
+.account-form .note {
+	background: #ffffff06;
+	padding: 12px 15px;
+	border-left: 2px solid var(--violet);
+	border-radius: 4px;
+}
+.password-field {
+	display: grid;
+	gap: 9px;
+}
+.password-input {
+	position: relative;
+}
+.password-input button.icon {
+	position: absolute;
+	top: 50%;
+	right: 6px;
+	transform: translateY(-50%);
+	min-height: 34px;
+}
+.password-input button.icon:hover {
+	color: white;
+}
+.account-form form.stack input {
+	background: #11111b;
+	min-height: 48px;
+	border-radius: 11px;
+	padding-inline: 14px;
+}
+.account-form form.stack .password-input input {
+	padding-right: 50px;
+}
+.account-form form.stack button.primary {
+	margin-top: 6px;
+	min-height: 48px;
+	border-radius: 12px;
+}
+.account-form form.stack {
+	margin: 18px 0 0;
+}
+.account-form .narrow > .stack:not(form) {
+	align-items: center;
+}
+.account-form .narrow > .stack > a {
+	margin-top: 20px;
+}
+.account-form label {
+	font-weight: 650;
+}
+@media (max-width: 450px) {
+	.account-form .narrow {
+		padding: 18px;
+		border-radius: 18px;
+	}
+	.auth-tabs {
+		margin-bottom: 22px;
+	}
+	.account-form.wrap {
+		padding-top: 20px;
+	}
+}

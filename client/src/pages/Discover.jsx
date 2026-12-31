@@ -1,3 +1,4 @@
+import { useReflow } from "../motion/navigation";
 import Choice from "../components/Choice";
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -84,6 +85,7 @@ export default function Discover() {
 		(user || !["recommended", "best_match"].includes(params.get("sort"))
 			? params.get("sort")
 			: null) || (people ? "username_asc" : "newest");
+	const grid = useReflow();
 	const [filters, show] = useState(!!status);
 	const [search, find] = useState(q);
 	const { checking, local, error } = useDirectory(kind, saved, user?.publicId);
@@ -305,7 +307,7 @@ export default function Discover() {
 				{loading || request.error || error ? (
 					<Feedback kind="cards" loading={loading} error={error || request.error} />
 				) : rows.length ? (
-					<div className="grid-list">
+					<div className="grid-list" ref={grid}>
 						{rows.map((item) => (
 							<Card key={item.publicId} item={item} />
 						))}

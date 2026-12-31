@@ -1,3 +1,4 @@
+import { useReflow } from "../motion/navigation";
 import { Repository } from "../components/GitHub";
 import { GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -189,6 +190,7 @@ function Dashboard({ projects }) {
 function Board({ board: b, refresh }) {
 	const [params, set] = useSearchParams();
 	const { user } = useApp();
+	const columns = useReflow();
 	const [mine, filter] = useState(false);
 	const [goal, select] = useState("all");
 	const [drag, hover] = useState("");
@@ -361,7 +363,7 @@ function Board({ board: b, refresh }) {
 							/>
 						)}
 					</div>
-					<div className="kanban">
+					<div className="kanban" ref={columns}>
 						{stages.map(([status, label, Icon]) => {
 							const list = tasks.filter((t) => t.status === status);
 							return (
@@ -401,6 +403,7 @@ function Board({ board: b, refresh }) {
 												onDragEnd={() => hover("")}
 												key={t.id}
 												className="ticket"
+												data-flow={t.id}
 											>
 												<small className={"priority " + t.priority}>
 													{t.priority} priority
