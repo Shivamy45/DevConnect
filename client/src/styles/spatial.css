@@ -315,3 +315,30 @@ dialog::backdrop {
 		animation: open-layer 0.24s var(--ease-out);
 	}
 }
+
+.account-form.wrap[data-split] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(350px, 43%);
+	align-items: center;
+	gap: 5%;
+	width: min(91%, 1320px);
+	min-height: calc(100svh - 106px);
+	padding-block: clamp(26px, 5vh, 64px);
+}
+.account-form.wrap[data-split="signup"] {
+	grid-template-columns: minmax(350px, 43%) minmax(0, 1fr);
+}
+.account-form[data-split="signup"] .narrow {
+	grid-area: 1/1;
+}
+@media (max-width: 800px) {
+	.account-form.wrap[data-split] {
+		grid-template-columns: 100%;
+		gap: 18px;
+		padding-block: 18px 42px;
+		align-content: center;
+	}
+	.account-form[data-split="signup"] .narrow {
+		grid-area: auto;
+	}
+}

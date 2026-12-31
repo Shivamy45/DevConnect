@@ -1,0 +1,53 @@
+.board-host {
+	min-width: 0;
+	background: radial-gradient(ellipse at 50% 52%, #39266575, transparent 68%);
+}
+.host-scene {
+	width: 100%;
+	height: auto;
+	display: block;
+	overflow: visible;
+}
+.board-controls,
+.board-controls div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+.board-controls {
+	gap: 18px;
+	margin-top: 12px;
+}
+.board-controls button {
+	border: 1px solid var(--line);
+	color: var(--soft);
+	border-radius: 50%;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	background: #1a1923;
+}
+.board-controls button:hover {
+	color: white;
+	border-color: var(--violet);
+}
+.board-controls i {
+	height: 6px;
+	width: 6px;
+	background: #585462;
+	border-radius: 8px;
+}
+.board-controls i.current {
+	background: var(--violet);
+	width: 24px;
+}
+@media (max-width: 800px) {
+	.board-host {
+		width: min(100%, 330px);
+		margin: auto;
+	}
+	.board-controls {
+		margin-top: 0;
+	}
+}
