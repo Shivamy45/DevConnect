@@ -1,6 +1,17 @@
 import { useReflow } from "../motion/navigation";
 import { Repository } from "../components/GitHub";
-import { GitBranch, ArrowLeftRight, ArrowUp, ArrowDown, GripVertical, Check } from "lucide-react";
+import { flushSync } from "react-dom";
+import ProjectTabs from "../components/ProjectTabs";
+import {
+	List,
+	Search,
+	CircleUserRound,
+	ArrowLeftRight,
+	ArrowUp,
+	ArrowDown,
+	GripVertical,
+	Check,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -10,8 +21,6 @@ import {
 	CircleDashed,
 	Flag,
 	Plus,
-	MessageSquare,
-	Users,
 	Columns3,
 	ArrowLeft,
 } from "lucide-react";
@@ -306,6 +315,16 @@ function Board({ board: b, refresh }) {
 	const columns = useReflow();
 	const [mine, filter] = useState(false);
 	const [goal, select] = useState("all");
+	const [query, search] = useState("");
+	const [compact, showList] = useState(false);
+	function changeLayout(next) {
+		if (next === compact) return;
+		if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			showList(next);
+			return;
+		}
+		document.startViewTransition(() => flushSync(() => showList(next)));
+	}
 	const [drag, hover] = useState("");
 	const [error, fail] = useState("");
 	const [busy, wait] = useState(false);
@@ -319,8 +338,12 @@ function Board({ board: b, refresh }) {
 	const base = goals ? { view: "milestones" } : {};
 	const close = () => set(base, { replace: true });
 	const selected = b.milestones.some((m) => m.id === goal) ? goal : "all";
+	const term = query.trim().toLowerCase();
 	const tasks = b.tasks.filter(
 		(t) =>
+			(!term ||
+				t.title.toLowerCase().includes(term) ||
+				t.description?.toLowerCase().includes(term)) &&
 			(!mine || t.assignee === user.publicId) &&
 			(selected === "all" || selected === t.milestone),
 	);
@@ -332,6 +355,7 @@ function Board({ board: b, refresh }) {
 				value,
 			});
 			if (value && !goals) {
+				if (!id) search("");
 				if (mine && value.assignee !== user.publicId) filter(false);
 				if (goal !== value.milestone) select("all");
 			}
@@ -359,13 +383,11 @@ function Board({ board: b, refresh }) {
 	}
 	const done = b.tasks.filter((t) => t.status === "done").length;
 	return (
-		<main className="wrap section work">
+		<main className="wrap section work project-board">
 			<div className="row work-head">
 				<Mark item={b} />
-				<div className="grow">
-					<h1>{b.title}</h1>
-					<Progress total={b.tasks.length} done={done} />
-				</div>
+				<h1 className="grow">{b.title}</h1>
+				<Progress total={b.tasks.length} done={done} />
 				{!repo && editable && !key && (
 					<button
 						className="primary"
@@ -376,38 +398,23 @@ function Board({ board: b, refresh }) {
 					</button>
 				)}
 			</div>
-			<div className="work-tabs">
-				<Link to={"/projects/" + b.publicId}>Overview</Link>
-				<Link aria-current={!repo && !goals ? "page" : undefined} to={path(b)}>
-					<Columns3 />
-					Board
-				</Link>
-				<Link aria-current={goals ? "page" : undefined} to={path(b) + "?view=milestones"}>
-					<Flag />
-					Milestones
-				</Link>
-				<Link aria-current={repo ? "page" : undefined} to={path(b) + "?view=repository"}>
-					<GitBranch />
-					Repository
-				</Link>
-				<Link to={"/messages/" + b.publicId}>
-					<MessageSquare />
-					Team chat
-				</Link>
-				{b.owner && (
-					<Link to={"/projects/" + b.publicId + "/team"}>
-						<Users />
-						Manage team
-					</Link>
-				)}
-			</div>
+			<ProjectTabs
+				id={b.publicId}
+				owner={b.owner}
+				active={repo ? "Repository" : goals ? "Milestones" : "Board"}
+			/>
 			{locked && <p className="note">This project is complete. Its board is read-only.</p>}
 			{error && <p role="alert">{error}</p>}
 			{repo ? (
 				<Repository id={b.publicId} />
 			) : key ? (
 				item || (key === "new" && editable) ? (
-					<WorkEditor key={kind + key} {...{ item, goals, editable, close, mutate, b }} />
+					<WorkEditor
+						initialStage={stages.find(([stage]) => stage === params.get("stage"))?.[0]}
+						initialGoal={selected}
+						key={kind + key}
+						{...{ item, goals, editable, close, mutate, b }}
+					/>
 				) : (
 					<div className="work-empty">
 						Item unavailable. <button onClick={close}>Go back</button>
@@ -436,6 +443,7 @@ function Board({ board: b, refresh }) {
 									/>
 									<button
 										onClick={() => {
+											search("");
 											select(m.id);
 											filter(false);
 											set({});
@@ -443,9 +451,7 @@ function Board({ board: b, refresh }) {
 									>
 										View tasks
 									</button>
-									{editable && (
-										<button onClick={() => set({ ...base, goal: m.id })}>Edit</button>
-									)}
+									{editable && <button onClick={() => set({ ...base, goal: m.id })}>Edit</button>}
 								</div>
 							);
 						})}
@@ -469,20 +475,44 @@ function Board({ board: b, refresh }) {
 								label="Filter by milestone"
 								value={selected}
 								onChange={select}
-								options={[
-									["all", "All milestones"],
-									...b.milestones.map((m) => [m.id, m.title]),
-								]}
+								options={[["all", "All milestones"], ...b.milestones.map((m) => [m.id, m.title])]}
 							/>
 						)}
+						<label className="task-search">
+							<Search />
+							<input
+								type="search"
+								aria-label="Search tasks"
+								placeholder="Search tasks"
+								value={query}
+								onChange={(e) => search(e.target.value)}
+							/>
+						</label>
+						<div className="work-toggle task-layout">
+							{[
+								[Columns3, "Board view"],
+								[List, "List view"],
+							].map(([Icon, title], i) => (
+								<button
+									key={title}
+									title={title}
+									aria-label={title}
+									aria-pressed={compact === !!i}
+									onClick={() => changeLayout(!!i)}
+								>
+									<Icon />
+								</button>
+							))}
+						</div>
 					</div>
-					<div className="kanban" ref={columns}>
+					<div className={compact ? "kanban task-list" : "kanban"} ref={columns}>
 						{stages.map(([status, label, Icon]) => {
 							const list = tasks.filter((t) => t.status === status);
 							return (
 								<section
 									key={status}
 									aria-label={label}
+									data-stage={status}
 									className={drag === status ? "over" : ""}
 									onDragOver={(e) => {
 										e.preventDefault();
@@ -501,6 +531,15 @@ function Board({ board: b, refresh }) {
 										<Icon className={status} />
 										{label}
 										<small>{list.length}</small>
+										{editable && (
+											<button
+												className="icon"
+												aria-label={"New task in " + label}
+												onClick={() => set({ task: "new", stage: status })}
+											>
+												<Plus />
+											</button>
+										)}
 									</h2>
 									{list.map((t) => {
 										const person = b.people.find((p) => p.publicId === t.assignee);
@@ -518,20 +557,37 @@ function Board({ board: b, refresh }) {
 												className="ticket"
 												data-flow={t.id}
 											>
-												<small className={"priority " + t.priority}>
-													{t.priority} priority
-												</small>
-												<b>{t.title}</b>
-												{milestone && <small>{milestone.title}</small>}
-												<div className="row">
-													{person && <Avatar person={person} />}
+												<div className="ticket-title">
+													<b>{t.title}</b>
+													<small
+														className={"priority " + t.priority}
+														aria-label={t.priority + " priority"}
+													>
+														<i />
+														{t.priority}
+													</small>
+												</div>
+												{milestone ? (
+													<small className="task-milestone">
+														<Flag />
+														{milestone.title}
+													</small>
+												) : (
+													<span />
+												)}
+												<div className="row task-meta">
+													{person ? <Avatar person={person} /> : <CircleUserRound />}
 													<small className="grow">{person?.name || "Unassigned"}</small>
 													<Due item={t} />
 												</div>
 											</Link>
 										);
 									})}
-									{!list.length && <p className="work-empty">No tasks</p>}
+									{!list.length && (
+										<p className="work-empty">
+											{term || mine || selected !== "all" ? "No matching tasks" : "No tasks yet"}
+										</p>
+									)}
 								</section>
 							);
 						})}
@@ -541,7 +597,7 @@ function Board({ board: b, refresh }) {
 		</main>
 	);
 }
-function WorkEditor({ item, goals, editable, close, mutate, b }) {
+function WorkEditor({ initialStage, initialGoal, item, goals, editable, close, mutate, b }) {
 	const [revision] = useState(b.revision);
 	const noun = goals ? "milestone" : "task";
 	const heading = (item ? (editable ? "Edit " : "View ") : "New ") + noun;
@@ -592,17 +648,11 @@ function WorkEditor({ item, goals, editable, close, mutate, b }) {
 						{!goals && (
 							<label>
 								Description
-								<textarea
-									name="description"
-									maxLength={2000}
-									defaultValue={item?.description}
-								/>
+								<textarea name="description" maxLength={2000} defaultValue={item?.description} />
 							</label>
 						)}
 						{b.revision !== revision && (
-							<p role="alert">
-								The board changed. Reopen this editor to use the latest version.
-							</p>
+							<p role="alert">The board changed. Reopen this editor to use the latest version.</p>
 						)}
 					</div>
 					<div className="stack">
@@ -611,7 +661,7 @@ function WorkEditor({ item, goals, editable, close, mutate, b }) {
 								<Choice
 									label="Status"
 									name="status"
-									defaultValue={item?.status || "todo"}
+									defaultValue={item?.status || initialStage || "todo"}
 									options={stages}
 								/>
 								<Choice
@@ -632,11 +682,10 @@ function WorkEditor({ item, goals, editable, close, mutate, b }) {
 								<Choice
 									label="Milestone"
 									name="milestone"
-									defaultValue={item?.milestone || "none"}
-									options={[
-										["none", "No milestone"],
-										...b.milestones.map((m) => [m.id, m.title]),
-									]}
+									defaultValue={
+										item?.milestone || (!item && initialGoal !== "all" ? initialGoal : "none")
+									}
+									options={[["none", "No milestone"], ...b.milestones.map((m) => [m.id, m.title])]}
 								/>
 							</>
 						)}
