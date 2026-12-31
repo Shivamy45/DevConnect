@@ -1,0 +1,369 @@
+import Portfolio from "../components/Portfolio";
+import SkillPicker from "../components/SkillPicker";
+import Relationship from "../components/Relationship";
+import { RoleChoice, RoleEditor } from "./Team";
+import { skillRows, resolveRows } from "../services/skills";
+import Choice from "../components/Choice";
+import Confirm from "../components/Confirm";
+import { useState, useEffect } from "react";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import { api, useData, samples } from "../services/api";
+import { useApp } from "../context/app";
+import { Submit, Feedback, Avatar, Save, Mark, Status, Tags } from "../components/Common";
+
+function useRecord(type, id) {
+	const [demo, set] = useState();
+	const isDemo = samples && id.startsWith("demo-");
+	const result = useData(isDemo ? null : "/" + type + "/" + encodeURIComponent(id));
+	const check = !!isDemo;
+	useEffect(() => {
+		if (!check) return;
+		samples().then((data) =>
+			set(data[type].find((x) => x.publicId === id || x.username === id) || null),
+		);
+	}, [check, id, type]);
+	return {
+		item: result.data?.[type === "projects" ? "project" : "user"] || demo,
+		loading: result.loading || (check && demo === undefined),
+		error: result.error,
+	};
+}
+function Login() {
+	const location = useLocation();
+	return (
+		<Link className="button primary" to="/login" state={{ from: location.pathname }}>
+			Log in to continue
+		</Link>
+	);
+}
+export function Profile() {
+	const { username } = useParams(),
+		{ user } = useApp();
+	const result = useRecord("users", username),
+		item = result.item;
+	if (!item) return <Feedback {...result}>Developer unavailable</Feedback>;
+	return (
+		<main className="wrap section profile-layout">
+			<aside className="stack">
+				<Avatar person={item} />
+				<div>
+					<div className="row">
+						<h1 className="grow">{item.name}</h1>
+						<Save item={item} />
+					</div>
+					<small>@{item.username}</small>
+				</div>
+				{item.bio && <p>{item.bio}</p>}
+				{import.meta.env.DEV && item.sample ? (
+					<small>Sample developer · Local preview</small>
+				) : user?.publicId === item.publicId ? (
+					<Link className="button" to="/settings">
+						Edit profile
+					</Link>
+				) : !user ? (
+					<Login />
+				) : (
+					<Relationship person={item} />
+				)}
+
+				{item.developerType && (
+					<small>{item.developerType.toLowerCase().replace("_", " ")}</small>
+				)}
+				{item.education?.college && <p>{item.education.college}</p>}
+				{item.externalLinks?.map(
+					(l) =>
+						/^https?:\/\//i.test(l.url) && (
+							<a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+								{l.name || l.url}
+							</a>
+						),
+				)}
+				{!!item.skills?.length && (
+					<>
+						<h2>Skills</h2>
+						<Tags item={item} />
+					</>
+				)}
+				{!!item.wantToLearn?.length && (
+					<>
+						<h2>Learning goals</h2>
+						<Tags item={{ skills: item.wantToLearn }} />
+					</>
+				)}
+			</aside>
+			<Portfolio person={item} />
+		</main>
+	);
+}
+function PublicRepository({ id }) {
+	const { data } = useData("/github/public/" + id);
+	if (!data?.fullName) return null;
+	return data.demo ? (
+		<small>Sample repository · {data.fullName}</small>
+	) : (
+		<a
+			className="button repository-url"
+			href={"https://github.com/" + data.fullName}
+			target="_blank"
+			rel="noreferrer"
+		>
+			GitHub · {data.fullName}
+		</a>
+	);
+}
+function BoardSummary({ id }) {
+	const data = useData("/work/" + id);
+	if (!data.data) return <Feedback {...data} kind="rows" />;
+	const { tasks, milestones } = data.data;
+	const assigned = tasks.filter((t) => t.status === "done").length;
+	return (
+		<div className="stack summary">
+			<h2>Workspace</h2>
+			<div className="completion row">
+				<progress max={tasks.length || 1} value={assigned} aria-label="Tasks completed" />
+				<small>
+					{assigned} of {tasks.length} done
+				</small>
+			</div>
+			<div className="row">
+				<Link className="button" to={"/projects/" + id + "/board?view=milestones"}>
+					Milestones ({milestones.length})
+				</Link>
+				<Link className="button" to={"/projects/" + id + "/board?view=repository"}>
+					Repository
+				</Link>
+				<Link className="button" to={"/messages/" + id}>
+					Team chat
+				</Link>
+			</div>
+		</div>
+	);
+}
+export function Project() {
+	const { id } = useParams(),
+		{ user } = useApp(),
+		go = useNavigate();
+	const result = useRecord("projects", id),
+		item = result.item;
+	if (!item) return <Feedback {...result}>Project unavailable</Feedback>;
+	const owner = user && item.owner?.publicId === user.publicId;
+	const joined = owner || item.members?.some((m) => m.publicId === user?.publicId);
+	const openings = item.openings.filter((o) => !o.filled);
+	return (
+		<main className="wrap section project-layout">
+			<div className="row">
+				<Mark item={item} />
+				<h1 className="grow">{item.title}</h1>
+				<Save item={item} />
+			</div>
+			<div className="project-split">
+				<section className="stack">
+					<Status item={item} />
+					<p className="copy">{item.description}</p>
+					<Tags item={item} />
+					{item.externalLinks?.map(
+						(link) =>
+							/^https?:\/\//i.test(link.url) && (
+								<a key={link.url} href={link.url} rel="noreferrer" target="_blank">
+									{link.name}
+								</a>
+							),
+					)}
+					{!item.sample && (joined ? <BoardSummary id={id} /> : <PublicRepository id={id} />)}
+				</section>
+				<aside className="stack">
+					<h2>Team</h2>
+					{[item.owner, ...item.members].filter(Boolean).map((person) => (
+						<Link
+							className="row"
+							key={person.publicId}
+							to={"/profile/" + (person.sample ? person.publicId : person.username)}
+						>
+							<Avatar person={person} />
+							{person.name}
+							{person === item.owner && " (owner)"}
+						</Link>
+					))}
+					{!!openings.length && (
+						<>
+							<h2>Open roles</h2>
+							{openings.map((o) => (
+								<div key={o.publicId || o.title}>
+									<b>{o.title}</b>
+									{o.skills?.map(({ skill, level, weight }) => (
+										<p key={skill.publicId}>
+											{skill.name} · {level.toLowerCase()} · weight {weight}/5
+										</p>
+									))}
+								</div>
+							))}
+						</>
+					)}
+					{import.meta.env.DEV && item.sample ? (
+						<small>Sample project · Applications are disabled in this preview.</small>
+					) : joined ? (
+						<>
+							<Link className="primary button" to={"/projects/" + id + "/board"}>
+								Open board
+							</Link>
+							{owner ? (
+								<div className="row actions">
+									<Link className="button" to={"/projects/" + id + "/team"}>
+										Manage team
+									</Link>
+									<Link to={"/projects/" + id + "/edit"}>Edit project</Link>
+								</div>
+							) : (
+								item.status !== "COMPLETED" && (
+									<Confirm
+										trigger="Leave project"
+										title={"Leave " + item.title + "?"}
+										description="You’ll lose access to the workspace and its chat."
+										action={async () => {
+											await api("/projects/" + id + "/members/me", "DELETE");
+											go("/projects");
+										}}
+									/>
+								)
+							)}
+						</>
+					) : (
+						item.status === "OPEN" &&
+						(!user ? (
+							<Login />
+						) : (
+							<Submit
+								label="Apply to join"
+								action={async ({ message, openingId }) => {
+									await api("/collaboration-requests/apply", "POST", {
+										projectPublicId: id,
+										message,
+										openingId: openingId === "general" ? undefined : openingId,
+									});
+									go("/network?view=applications/outgoing");
+								}}
+							>
+								<RoleChoice item={item} />
+								<label>
+									Note to the team
+									<textarea maxLength="500" name="message" />
+								</label>
+							</Submit>
+						))
+					)}
+				</aside>
+			</div>
+		</main>
+	);
+}
+export function Editor() {
+	const { id } = useParams(),
+		{ user } = useApp();
+	const result = useData(id ? "/projects/" + id : null);
+	const item = result.data?.project;
+	if (id && !item) return <Feedback {...result} />;
+	if (item && item.owner.publicId !== user.publicId)
+		return <Feedback>Only the owner can edit this project.</Feedback>;
+	return <ProjectForm key={id || "create"} item={item} />;
+}
+function ProjectForm({ item }) {
+	const id = item?.publicId,
+		go = useNavigate();
+	const complete = item?.status === "COMPLETED";
+	const [skills, setSkills] = useState(item?.requiredSkills || []);
+	const [size, resize] = useState(item?.maxMembers || 4);
+	const [roles, setRoles] = useState(
+		() =>
+			item?.openings.map((o) => ({ ...o, key: o.publicId, skills: skillRows(o.skills) })) ||
+			[],
+	);
+	const available =
+		Number(size) - 1 - (item?.members.filter((m) => !m.openingId).length || 0);
+	return (
+		<main className="wrap section project-form">
+			<h1>{id ? "Edit project" : "New project"}</h1>
+			<Submit
+				className="work-fields"
+				label={id ? "Save changes" : "Create project"}
+				disabled={!complete && available < roles.length}
+				action={async ({ skillQuery, ...body }) => {
+					if (!complete) {
+						body.maxMembers = Number(size);
+						if (skillQuery) throw new Error("Choose a catalog skill or clear the search.");
+						body.requiredSkills = skills.map((s) => s.publicId);
+						body.openings = [];
+						for (const role of roles)
+							body.openings.push({
+								publicId: role.publicId,
+								title: role.title,
+								skills: await resolveRows(role.skills, true),
+							});
+					}
+					const data = await api(
+						id ? "/projects/" + id : "/projects",
+						id ? "PATCH" : "POST",
+						body,
+					);
+					go("/projects/" + data.project.publicId);
+				}}
+			>
+				<div className="stack">
+					<h2>Project details</h2>
+					<label>
+						Project name
+						<input
+							name="title"
+							required
+							minLength="3"
+							maxLength="40"
+							defaultValue={item?.title}
+						/>
+					</label>
+					<label>
+						Description
+						<textarea name="description" maxLength="500" defaultValue={item?.description} />
+					</label>
+					{!complete && (
+						<>
+							<SkillPicker skills={skills} setSkills={setSkills} />
+							<label>
+								Team size including you
+								<input
+									type="number"
+									min="1"
+									max="100"
+									required
+									value={size}
+									onChange={(e) => resize(e.target.value)}
+								/>
+							</label>
+						</>
+					)}
+					<Choice
+						label="Visibility"
+						name="visibility"
+						defaultValue={item?.visibility || "PUBLIC"}
+						options={[
+							["PUBLIC", "Public"],
+							["PRIVATE", "Private"],
+							["UNLISTED", "Unlisted (owner only)"],
+						]}
+					/>
+				</div>
+				<div className="stack">
+					{!complete && (
+						<>
+							<RoleEditor rows={roles} setRows={setRoles} available={available} />
+							{item && (
+								<small>
+									Removing a role cancels its pending requests. A full team closes all other
+									requests.
+								</small>
+							)}
+						</>
+					)}
+				</div>
+			</Submit>
+		</main>
+	);
+}

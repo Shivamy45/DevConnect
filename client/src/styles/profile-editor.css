@@ -1,0 +1,319 @@
+.editor-heading {
+	padding-bottom: 24px;
+	border-bottom: 1px solid var(--line);
+	margin-bottom: 30px;
+}
+.settings-body .editor-heading h1 {
+	margin: 0;
+}
+.editor-heading a {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--violet);
+	font-weight: 650;
+}
+.editor-heading svg {
+	width: 16px;
+}
+.editor-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.8fr) minmax(238px, 1fr);
+	gap: clamp(30px, 6vw, 102px);
+	align-items: start;
+}
+.profile-fields {
+	grid-area: 1/1;
+	min-width: 0;
+}
+.profile-fields form.stack {
+	margin: 0;
+	gap: 22px;
+}
+.profile-fields fieldset {
+	gap: 22px;
+}
+.profile-fields label,
+.profile-fields .choice > span {
+	font-weight: 650;
+}
+.profile-fields input,
+.profile-fields textarea,
+.profile-fields .picker {
+	font-weight: 500;
+	line-height: 1.65;
+}
+.profile-fields textarea {
+	min-height: 132px;
+}
+.profile-fields small {
+	font-weight: 500;
+}
+.profile-editor .editor-actions {
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.profile-editor [role="status"] {
+	color: #83d8b6;
+}
+.profile-editor h2 {
+	font-size: 16px;
+	letter-spacing: -0.015em;
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+.handle-editor {
+	margin-top: 32px;
+	border-top: 1px solid var(--line);
+	padding-top: 25px;
+}
+.handle-editor p {
+	margin-top: 6px;
+	color: var(--soft);
+}
+.handle-editor svg {
+	width: 15px;
+}
+.handle-editor form.stack {
+	margin-top: 20px;
+}
+.handle-editor form > button {
+	align-self: start;
+}
+.picture-block {
+	grid-area: 1/2;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+.photo-area {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 13px;
+	padding: 8px 0 0;
+	max-width: 100%;
+}
+.photo-area.dragging {
+	outline: 2px dashed var(--violet);
+	outline-offset: 10px;
+	border-radius: 12px;
+}
+button.portrait {
+	display: block;
+	position: relative;
+	border: none;
+	padding: 0;
+	border-radius: 50%;
+	background: none;
+	margin-bottom: 8px;
+}
+.portrait .avatar {
+	height: auto;
+	width: clamp(155px, 16vw, 238px);
+	aspect-ratio: 1;
+	object-fit: cover;
+	border: 1px solid #ffffff20;
+	font-size: clamp(44px, 4.5vw, 70px);
+}
+.portrait > span:last-child {
+	position: absolute;
+	right: 4%;
+	bottom: 3%;
+	background: #292832;
+	border: 3px solid var(--bg);
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	color: white;
+}
+.portrait:hover > span:last-child {
+	background: var(--purple);
+}
+.picture-block > .warn {
+	border: none;
+	color: var(--soft);
+	min-height: 32px;
+}
+.picture-block > .warn:hover {
+	color: #ffacac;
+}
+.picture-block dialog {
+	text-align: left;
+}
+.picture-block dialog h2 {
+	font-size: 20px;
+}
+.crop-dialog {
+	max-height: 94dvh;
+	overflow: auto;
+	padding: 22px;
+	max-width: min(420px, 94vw);
+}
+.crop-dialog canvas {
+	display: block;
+	width: min(92%, 43dvh);
+	height: auto;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #111116;
+	margin: 16px auto 22px;
+	cursor: grab;
+	touch-action: none;
+	box-shadow: 0 0 0 1px #ffffff30;
+}
+.crop-dialog canvas:active {
+	cursor: grabbing;
+}
+.crop-dialog small {
+	display: block;
+	text-align: center;
+	line-height: 1.6;
+}
+.crop-dialog label {
+	margin: 16px 0 22px;
+}
+.crop-dialog input {
+	flex: 1;
+	min-width: 0;
+	accent-color: var(--violet);
+	padding: 0;
+	cursor: pointer;
+	height: 32px;
+}
+.crop-dialog output {
+	font-variant-numeric: tabular-nums;
+	width: 44px;
+	text-align: right;
+	color: var(--soft);
+}
+.crop-dialog > .row:last-child {
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+.settings .identity > div {
+	min-width: 0;
+}
+@media (max-width: 1050px) and (min-width: 821px) {
+	.settings {
+		grid-template-columns: 190px minmax(0, 1fr);
+		gap: 4%;
+	}
+	.settings aside {
+		padding-right: 14px;
+	}
+	.editor-split {
+		grid-template-columns: minmax(0, 1fr) 182px;
+		gap: 24px;
+	}
+}
+.settings-section-picker {
+	display: none;
+}
+@media (max-width: 820px) {
+	.editor-heading {
+		padding-bottom: 18px;
+		margin-bottom: 20px;
+	}
+	.settings-tabs {
+		display: none;
+	}
+	.settings-section-picker {
+		display: block;
+		grid-column: 1/-1;
+		margin: 14px 0 8px;
+	}
+	.settings-section-picker .picker {
+		width: 100%;
+		min-height: 44px;
+		color: #d9c8ff;
+		background: #241f2f;
+		border-color: #453955;
+	}
+	.settings aside {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.editor-split {
+		grid-template-columns: 1fr;
+		gap: 24px;
+	}
+	.profile-fields,
+	.picture-block {
+		grid-area: auto;
+	}
+	.picture-block {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 20px;
+		row-gap: 7px;
+		text-align: left;
+		justify-items: start;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 22px;
+	}
+	.photo-area {
+		display: contents;
+	}
+	.picture-block h2,
+	.picture-block .choose-photo,
+	.picture-block small,
+	.picture-block > .warn,
+	.picture-block > p {
+		grid-column: 2;
+	}
+	.picture-block .portrait {
+		grid-column: 1;
+		grid-row: 1/5;
+		align-self: center;
+		margin: 0;
+	}
+	.portrait .avatar {
+		width: 102px;
+		font-size: 33px;
+	}
+	.portrait > span:last-child {
+		width: 34px;
+		height: 34px;
+		right: 0;
+		bottom: 0;
+	}
+	.picture-block > .warn {
+		padding: 0;
+	}
+	.profile-fields fieldset {
+		gap: 17px;
+	}
+}
+@media (max-width: 390px) {
+	.picture-block {
+		column-gap: 14px;
+	}
+	.portrait .avatar {
+		width: 82px;
+		font-size: 26px;
+	}
+	.editor-heading a {
+		font-size: 12px;
+		gap: 2px;
+	}
+	.editor-heading h1 {
+		font-size: 23px;
+	}
+	.crop-dialog {
+		padding: 16px;
+	}
+	.settings .identity {
+		gap: 8px;
+	}
+}
+@media (max-width: 820px) {
+	.settings aside .logout {
+		grid-area: 1 / 2;
+	}
+}
