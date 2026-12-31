@@ -270,6 +270,9 @@ function ProjectForm({ item }) {
 	const id = item?.publicId,
 		go = useNavigate();
 	const complete = item?.status === "COMPLETED";
+	const { user } = useApp();
+	const [title, nameProject] = useState(item?.title || "");
+	const [description, describe] = useState(item?.description || "");
 	const [skills, setSkills] = useState(item?.requiredSkills || []);
 	const [size, resize] = useState(item?.maxMembers || 4);
 	const [roles, setRoles] = useState(
@@ -316,12 +319,13 @@ function ProjectForm({ item }) {
 							required
 							minLength="3"
 							maxLength="40"
-							defaultValue={item?.title}
+							value={title}
+							onChange={(event) => nameProject(event.target.value)}
 						/>
 					</label>
 					<label>
 						Description
-						<textarea name="description" maxLength="500" defaultValue={item?.description} />
+						<textarea name="description" maxLength="500" value={description} onChange={(event) => describe(event.target.value)} />
 					</label>
 					{!complete && (
 						<>
@@ -351,6 +355,28 @@ function ProjectForm({ item }) {
 					/>
 				</div>
 				<div className="stack">
+					<section className="project-preview" aria-label="Project preview">
+						<div className="row">
+							<h2 className="grow">Live preview</h2>
+							<small>{description.length} / 500</small>
+						</div>
+						<article className="card">
+							<div className="row">
+								<Mark item={{ title: title.trim() }} />
+								<div className="grow">
+									<h2>{title.trim() || "Project name"}</h2>
+									<small>by @{user.username}</small>
+								</div>
+							</div>
+							<p>{description.trim() || "Your description will appear here."}</p>
+							<Tags item={{requiredSkills: skills}} />
+							<footer>
+								{item && <Status item={item} />}
+								<span>Team size · {size || "—"}</span>
+								<span>{roles.length} {roles.length === 1 ? "role" : "roles"}</span>
+							</footer>
+						</article>
+					</section>
 					{!complete && (
 						<>
 							<RoleEditor rows={roles} setRows={setRoles} available={available} />

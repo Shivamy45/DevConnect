@@ -296,3 +296,68 @@ dialog::backdrop {
 		padding-top: 20px;
 	}
 }
+
+.card-expand {
+	z-index: 1;
+	align-self: start;
+	margin: -5px -10px 0 0;
+}
+.card-expand svg {
+	width: 16px;
+	height: 16px;
+}
+.grid-list .card[data-expanded="true"] {
+	border-color: #a285ed;
+	box-shadow:
+		inset 0 1px #ffffff19,
+		0 16px 40px #04031050;
+}
+.card[data-expanded="true"] p {
+	display: block;
+	white-space: pre-wrap;
+}
+.card[data-expanded="true"] .tags {
+	max-height: none;
+}
+.expanded-actions {
+	position: relative;
+	flex-wrap: wrap;
+	margin-top: 20px;
+	font-size: 13px;
+	color: var(--violet);
+}
+.expanded-actions .button {
+	margin-left: auto;
+	color: white;
+}
+.card .expanded-actions .avatar {
+	width: 32px;
+	height: 32px;
+}
+.project-preview > .row {
+	margin-bottom: 14px;
+}
+.project-preview .card p {
+	white-space: pre-wrap;
+}
+.project-preview .card footer {
+	flex-wrap: wrap;
+	gap: 10px;
+}
+@media (min-width: 681px) {
+	.grid-list .card[data-expanded="true"] {
+		grid-column: span 2;
+	}
+	.grid-list .card[data-expanded="true"] h2 {
+		font-size: 24px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.expanded-actions,
+	.role,
+	.skill-line,
+	.skill-picker .tags > button,
+	.map-roster button[aria-pressed="true"] {
+		animation: open-layer 0.24s var(--ease-out);
+	}
+}

@@ -86,6 +86,7 @@ export default function Discover() {
 			? params.get("sort")
 			: null) || (people ? "username_asc" : "newest");
 	const grid = useReflow();
+	const [expanded, expand] = useState(null);
 	const [filters, show] = useState(!!status);
 	const [search, find] = useState(q);
 	const { checking, local, error } = useDirectory(kind, saved, user?.publicId);
@@ -309,7 +310,12 @@ export default function Discover() {
 				) : rows.length ? (
 					<div className="grid-list" ref={grid}>
 						{rows.map((item) => (
-							<Card key={item.publicId} item={item} />
+							<Card
+								key={item.publicId}
+								item={item}
+								expanded={expanded === item.publicId}
+								onExpand={() => expand(expanded === item.publicId ? null : item.publicId)}
+							/>
 						))}
 					</div>
 				) : (
