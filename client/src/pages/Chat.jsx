@@ -1,3 +1,4 @@
+import { useReflow } from "../motion/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -148,6 +149,7 @@ function NewChat({ close }) {
 	);
 }
 function Sidebar({ id, version, creating, setCreating }) {
+	const chats = useReflow();
 	const [q, search] = useState("");
 	const [mode, setMode] = useState("all");
 	const [page, setPage] = useState(1);
@@ -198,7 +200,7 @@ function Sidebar({ id, version, creating, setCreating }) {
 					))}
 				</div>
 			</div>
-			<div className="chat-scroll">
+			<div className="chat-scroll" ref={chats}>
 				{!rows?.length ? (
 					<Feedback loading={!data.data && data.loading} kind="rows" error={data.error}>
 						{q || mode !== "all" ? "No chats match this filter." : "No conversations yet."}
@@ -207,6 +209,7 @@ function Sidebar({ id, version, creating, setCreating }) {
 					rows.map((r) => (
 						<Link
 							key={r.publicId}
+							data-flow={r.publicId}
 							className="contact"
 							aria-current={id === r.publicId ? "page" : undefined}
 							to={"/messages/" + r.publicId}

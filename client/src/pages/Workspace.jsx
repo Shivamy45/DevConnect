@@ -1,3 +1,4 @@
+import { useReflow } from "../motion/navigation";
 import { Orbit, List } from "lucide-react";
 import Confirm from "../components/Confirm";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -50,6 +51,9 @@ export function Lists({ kind }) {
 	const view = Object.hasOwn(views, params.get("view")) ? params.get("view") : "connections";
 	const network = kind === "network",
 		inbox = kind === "notifications";
+	const list = useReflow();
+	const [expanded, expand] = useState(null);
+	const unread = inbox && params.get("unread") === "true";
 	const connections = network && view === "connections";
 	const [map, showMap] = useState(true);
 	const collab = view.includes("/");
@@ -63,7 +67,9 @@ export function Lists({ kind }) {
 				notifications: "/notifications",
 			}[kind];
 	const data = useData(
-		path + (connections ? "?limit=8&page=" : "?page=") + (params.get("page") || 1),
+		path +
+			(connections ? "?limit=8&page=" : unread ? "?unread=true&page=" : "?page=") +
+			(params.get("page") || 1),
 		null,
 		version,
 	);
@@ -131,6 +137,16 @@ export function Lists({ kind }) {
 					<button onClick={() => mutate("/notifications/read-all")}>Mark all read</button>
 				)}
 			</div>
+			{inbox && (
+				<div className="work-toggle" role="group" aria-label="Show notifications">
+					<button aria-pressed={!unread} onClick={() => set({})}>
+						All
+					</button>
+					<button aria-pressed={unread} onClick={() => set({ unread: "true" })}>
+						Unread {data.data?.unreadCount ?? ""}
+					</button>
+				</div>
+			)}
 			{network && (
 				<div className="filter row">
 					{Object.entries(views).map(([key, label]) => (
@@ -147,6 +163,7 @@ export function Lists({ kind }) {
 				</Suspense>
 			) : rows.length ? (
 				<div
+					ref={list}
 					className={
 						kind === "projects"
 							? "grid-list"
@@ -157,10 +174,18 @@ export function Lists({ kind }) {
 				>
 					{rows.map((row) => {
 						const id = row.publicId;
-						if (kind === "projects") return <Card key={id} item={row} />;
+						if (kind === "projects")
+							return (
+								<Card
+									key={id}
+									item={row}
+									expanded={id === expanded}
+									onExpand={() => expand(expanded === id ? null : id)}
+								/>
+							);
 						if (inbox)
 							return (
-								<div key={id} className="row">
+								<div key={id} className="row" data-flow={id}>
 									<Avatar person={row.actor} />
 									<Link
 										className="grow"
@@ -188,7 +213,7 @@ export function Lists({ kind }) {
 							);
 						const person = row.sender?.publicId === user.publicId ? row.receiver : row.sender;
 						return (
-							<div key={id} className="row">
+							<div key={id} className="row" data-flow={id}>
 								<Avatar person={person} />
 								<div className="grow">
 									<Link to={"/profile/" + person?.username}>{person?.name}</Link>
@@ -218,10 +243,25 @@ export function Lists({ kind }) {
 				</div>
 			) : (
 				<Feedback {...data} kind={kind === "projects" ? "cards" : "rows"}>
-					Nothing here yet. <Link to="/">Explore projects</Link>
+					{inbox ? (
+						unread ? (
+							"No unread notifications."
+						) : (
+							"No notifications yet."
+						)
+					) : (
+						<>
+							Nothing here yet. <Link to="/">Explore projects</Link>
+						</>
+					)}
 				</Feedback>
 			)}
-			<Pager pagination={data.data?.pagination} change={(page) => set({ view, page })} />
+			<Pager
+				pagination={data.data?.pagination}
+				change={(page) =>
+					set(network ? { view, page } : unread ? { unread: "true", page } : { page })
+				}
+			/>
 		</main>
 	);
 }

@@ -161,13 +161,17 @@ export function useReflow() {
 			const box = rect(item);
 			const location = {
 				left: box.left - root.left,
-				top: box.top - root.top,
+				top: box.top - root.top + el.scrollTop,
 				width: box.width,
 				height: box.height,
 			};
 			const before = last.current.get(id);
 			if (before && !item.getAnimations().length)
-				expand(item, { ...before, left: root.left + before.left, top: root.top + before.top }, 350);
+				expand(
+					item,
+					{ ...before, left: root.left + before.left, top: root.top + before.top - el.scrollTop },
+					350,
+				);
 			else if (!before)
 				item.animate(
 					[
