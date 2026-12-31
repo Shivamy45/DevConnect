@@ -1,25 +1,326 @@
-import { Route, Routes } from "react-router-dom";
-import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
-import Signup from "./pages/Signup";
-import Login from "./pages/Login";
-import MainLayout from "./layouts/MainLayout";
-import Profile from "./pages/Profile";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Route, Routes, NavLink, Link, Navigate, useLocation } from "react-router-dom";
+import {
+	LayoutDashboard,
+	Compass,
+	FolderKanban,
+	Users,
+	MessagesSquare,
+	Bell,
+	Menu,
+	X,
+} from "lucide-react";
+import { io } from "socket.io-client";
+import { api, refresh, environment } from "./services/api";
+import { Context, useApp } from "./context/app";
+import { Avatar, Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
 
-const App = () => {
-	return (
-		<Routes>
-			<Route element={<MainLayout />}>
-				<Route path="/" element={<Home />} />
-				<Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-                <Route path="/profile/:id" element={<Profile />} />
-                <Route path="/discover" element={<Discover />} />
-			</Route>
-			<Route path="*" element={<NotFound />} />
-		</Routes>
-	);
-};
+import { Account } from "./pages/Account";
+import { Profile, Project, Editor } from "./pages/Details";
+const Work = lazy(() => import("./pages/Work"));
+const Chat = lazy(() => import("./pages/Chat"));
+const Settings = lazy(() => import("./pages/Settings"));
+import Team from "./pages/Team";
+import { Lists } from "./pages/Workspace";
 
-export default App;
+function Header() {
+	const { user, count } = useApp();
+	const location = useLocation();
+	const [open, show] = useState(false);
+	return (
+		<header
+			onKeyDown={(event) => {
+				if (event.key === "Escape" && open) {
+					show(false);
+					event.currentTarget.querySelector(".mobile").focus();
+				}
+			}}
+		>
+			<div className="wrap row">
+				<Link className="brand" to="/">
+					<span aria-hidden>&lt;/&gt;</span>DevConnect
+				</Link>
+				<nav className={open ? "open" : ""} aria-label="Main">
+					{[
+						["/discover", "Discover", Compass],
+						...(user ? [["/dashboard", "Dashboard", LayoutDashboard]] : []),
+						["/projects", "My projects", FolderKanban],
+						["/network", "Network", Users],
+						["/messages", "Messages", MessagesSquare],
+					].map(([path, name, Icon]) => (
+						<NavLink
+							className={({ isActive }) =>
+								isActive || (path === "/discover" && location.pathname === "/")
+									? "current"
+									: ""
+							}
+							key={path}
+							to={path}
+							onClick={() => show(false)}
+						>
+							<Icon />
+							{name}
+						</NavLink>
+					))}
+				</nav>
+				<div className="row account">
+					{user ? (
+						<>
+							<Link
+								to="/notifications"
+								aria-label={"Notifications, " + count + " unread"}
+								className="icon"
+							>
+								<Bell />
+								{count > 0 && <b>{count}</b>}
+							</Link>
+							<Link to={"/profile/" + user.username} aria-label="My profile">
+								<Avatar person={user} />
+							</Link>
+						</>
+					) : (
+						<>
+							<Link to="/login">Log in</Link>
+							<Link className="primary button" to="/signup">
+								Sign up
+							</Link>
+						</>
+					)}
+					<button
+						aria-label="Toggle navigation"
+						aria-expanded={open}
+						className="mobile icon"
+						onClick={() => show(!open)}
+					>
+						{open ? <X /> : <Menu />}
+					</button>
+				</div>
+			</div>
+		</header>
+	);
+}
+function Private({ children }) {
+	const { user } = useApp();
+	const location = useLocation();
+	return user === undefined ? (
+		<Feedback loading />
+	) : user ? (
+		children
+	) : (
+		<Navigate replace to="/login" state={{ from: location.pathname + location.search }} />
+	);
+}
+function Directory() {
+	const { search } = useLocation();
+	return <Discover key={new URLSearchParams(search).get("q") || ""} />;
+}
+function NotFound() {
+	return (
+		<Feedback>
+			Page unavailable. <Link to="/">Back to discovery</Link>
+		</Feedback>
+	);
+}
+export default function App() {
+	const [demo, setDemo] = useState(false);
+	const [user, setUser] = useState();
+	const [socket, connect] = useState(null);
+	const [count, notify] = useState(0);
+	const [saved, save] = useState(() => {
+		try {
+			const ids = JSON.parse(localStorage.getItem("dc-saved") || "[]");
+			return ids.filter(
+				(id) =>
+					typeof id === "string" &&
+					(/^(USR|PRJ)_[\w-]{12}$/.test(id) ||
+						(import.meta.env.DEV && id.startsWith("demo-"))),
+			);
+		} catch {
+			return [];
+		}
+	});
+	const location = useLocation();
+	function toggle(id) {
+		const next = saved.includes(id) ? saved.filter((x) => x !== id) : [id, ...saved];
+		save(next);
+		try {
+			localStorage.setItem("dc-saved", JSON.stringify(next));
+		} catch {
+			window.alert(
+				"Browser storage is unavailable. These bookmarks will last until you refresh.",
+			);
+		}
+	}
+	useEffect(() => {
+		let active = true;
+		environment()
+			.then((status) => {
+				if (active) setDemo(status.demo);
+				return status.online;
+			})
+			.then((ok) => (ok && active ? api("/auth/me") : null))
+			.then((d) => {
+				if (active) setUser(d?.user || null);
+			})
+			.catch(() => {
+				if (active) setUser(null);
+			});
+		function end() {
+			if (active) setUser(null);
+		}
+		function shortcut(e) {
+			if (
+				e.key === "/" &&
+				!e.metaKey &&
+				!e.ctrlKey &&
+				!e.target.matches("input,textarea,[role=combobox],[role=option]")
+			) {
+				const input = document.querySelector("input[type=search]");
+				if (input) {
+					e.preventDefault();
+					input.focus();
+				}
+			}
+		}
+		window.addEventListener("session-ended", end);
+		window.addEventListener("keydown", shortcut);
+		return () => {
+			active = false;
+			window.removeEventListener("session-ended", end);
+			window.removeEventListener("keydown", shortcut);
+		};
+	}, []);
+	useEffect(() => {
+		if (!user) return;
+		let active = true;
+		const client = io({ transports: ["websocket"] });
+		const sync = () =>
+			api("/notifications/unread-count")
+				.then((d) => {
+					if (active) notify(d.unreadCount);
+				})
+				.catch(() => {});
+		sync();
+		client.on("connect", () => {
+			connect(client);
+			sync();
+		});
+		client.on("connect_error", (error) => {
+			if (active && error.message === "Unauthorized")
+				refresh()
+					.then(() => {
+						if (active) client.connect();
+					})
+					.catch(() => {
+						if (active) setUser(null);
+					});
+		});
+		client.on("notifications:updated", (d) => notify(d.unreadCount));
+		client.on("disconnect", (reason) => {
+			if (active && reason === "io server disconnect")
+				refresh()
+					.then(() => {
+						if (active) client.connect();
+					})
+					.catch(() => {
+						if (active) setUser(null);
+					});
+		});
+		return () => {
+			active = false;
+			client.disconnect();
+		};
+	}, [user]);
+	return (
+		<Context.Provider
+			value={{ demo, user, setUser, count, socket: user ? socket : null, saved, toggle }}
+		>
+			<Header key={location.pathname} />
+			{import.meta.env.DEV && demo && (
+				<div className="demo-note">
+					Local demo · Sample accounts and projects reset on restart
+				</div>
+			)}
+			<Suspense fallback={<Feedback loading />}>
+				<Routes>
+					{["/", "/discover"].map((path) => (
+						<Route key={path} path={path} element={<Directory />} />
+					))}
+					{["login", "signup", "forgot", "reset"].map((mode) => (
+						<Route
+							key={mode}
+							path={"/" + mode}
+							element={<Account key={mode} mode={mode} />}
+						/>
+					))}
+					{["/dashboard", "/projects/:id/board"].map((path) => (
+						<Route
+							key={path}
+							path={path}
+							element={
+								<Private>
+									<Work />
+								</Private>
+							}
+						/>
+					))}
+					<Route path="/profile/:username" element={<Profile key={location.pathname} />} />
+					<Route
+						path="/projects/:id/team"
+						element={
+							<Private>
+								<Team key={location.pathname} />
+							</Private>
+						}
+					/>
+					<Route path="/projects/:id" element={<Project key={location.pathname} />} />
+					{["projects", "network", "notifications"].map((kind) => (
+						<Route
+							path={"/" + kind}
+							key={kind}
+							element={
+								<Private>
+									<Lists key={kind} kind={kind} />
+								</Private>
+							}
+						/>
+					))}
+					<Route
+						path="/projects/new"
+						element={
+							<Private>
+								<Editor />
+							</Private>
+						}
+					/>
+					<Route
+						path="/projects/:id/edit"
+						element={
+							<Private>
+								<Editor />
+							</Private>
+						}
+					/>
+					<Route
+						path="/messages/:id?"
+						element={
+							<Private>
+								<Chat />
+							</Private>
+						}
+					/>
+					<Route
+						path="/settings/:section?"
+						element={
+							<Private>
+								<Settings />
+							</Private>
+						}
+					/>
+					<Route path="*" element={<NotFound />} />
+				</Routes>
+			</Suspense>
+		</Context.Provider>
+	);
+}
