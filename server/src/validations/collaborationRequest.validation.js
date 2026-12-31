@@ -6,10 +6,7 @@ const projectPublicIdSchema = publicIdValueSchema("PRJ_", "project");
 const usernameSchema = z
 	.string()
 	.trim()
-	.regex(
-		/^[a-z0-9_-]+$/,
-		"Username can only contain letters, numbers, _, and -",
-	)
+	.regex(/^[a-z0-9_-]+$/, "Username can only contain letters, numbers, _, and -")
 	.min(3, "Username must be at least 3 characters")
 	.max(20, "Username cannot exceed 20 characters");
 
@@ -24,6 +21,7 @@ export const applyToProjectSchema = z
 		body: z
 			.object({
 				projectPublicId: projectPublicIdSchema,
+				openingId: publicIdValueSchema("OPN_", "opening").optional(),
 				message: messageSchema,
 			})
 			.strict(),
@@ -35,6 +33,7 @@ export const inviteToProjectSchema = z
 		body: z
 			.object({
 				projectPublicId: projectPublicIdSchema,
+				openingId: publicIdValueSchema("OPN_", "opening").optional(),
 				username: usernameSchema,
 				message: messageSchema,
 			})
@@ -46,10 +45,7 @@ export const collaborationRequestPublicIdParamSchema = z
 	.object({
 		params: z
 			.object({
-				publicId: publicIdValueSchema(
-					"CRQ_",
-					"collaboration request",
-				),
+				publicId: publicIdValueSchema("CRQ_", "collaboration request"),
 			})
 			.strict(),
 	})

@@ -1,7 +1,7 @@
 import { createSkill, listSkillsBySearch } from "../services/skill.service.js";
 
 export const listSkillsBySearchController = async (req, res) => {
-	const result = await listSkillsBySearch(req.query.q);
+	const result = await listSkillsBySearch(req.validatedQuery.q);
 
 	res.status(200).json({
 		success: true,

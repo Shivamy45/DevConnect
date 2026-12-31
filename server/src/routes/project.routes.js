@@ -1,3 +1,4 @@
+import { listProjectMembers } from "../controllers/project.controller.js";
 import { Router } from "express";
 import {
 	createProjectController,
@@ -9,7 +10,7 @@ import {
 	updateProjectController,
 	updateProjectStatusController,
 } from "../controllers/project.controller.js";
-import authenticateUser from "../middlewares/auth.middleware.js";
+import authenticateUser, { optionalUser } from "../middlewares/auth.middleware.js";
 import validate from "../middlewares/validation.middleware.js";
 import {
 	completeProjectSchema,
@@ -22,8 +23,15 @@ import {
 import { publicIdParamSchema } from "../validations/common.validation.js";
 const router = Router();
 
+router.get(
+	"/:publicId/members",
+	optionalUser,
+	validate(publicIdParamSchema("PRJ_", "project")),
+	listProjectMembers,
+);
 router.post(
 	"/search",
+	optionalUser,
 	validate(searchProjectsSchema),
 	searchProjectsController,
 );
@@ -54,7 +62,12 @@ router.delete(
 	removeProjectMemberController,
 );
 
-router.get("/:publicId", getProjectController);
+router.get(
+	"/:publicId",
+	optionalUser,
+	validate(publicIdParamSchema("PRJ_", "project")),
+	getProjectController,
+);
 router.patch(
 	"/:publicId",
 	authenticateUser,

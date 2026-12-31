@@ -10,10 +10,7 @@ import {
 } from "../services/connection.service.js";
 
 export const createConnectionRequestController = async (req, res) => {
-	const result = await createConnectionRequest(
-		req.user.id,
-		req.params.publicId,
-	);
+	const result = await createConnectionRequest(req.user._id, req.params.publicId);
 	res.status(200).json({
 		success: true,
 		message: "Connection Request Sent",
@@ -21,10 +18,7 @@ export const createConnectionRequestController = async (req, res) => {
 	});
 };
 export const updateConnectionRequestAcceptedController = async (req, res) => {
-	const result = await updateConnectionRequestAccepted(
-		req.user.id,
-		req.params.publicId,
-	);
+	const result = await updateConnectionRequestAccepted(req.user._id, req.params.publicId);
 	res.status(200).json({
 		success: true,
 		message: "Connection request accepted",
@@ -32,10 +26,7 @@ export const updateConnectionRequestAcceptedController = async (req, res) => {
 	});
 };
 export const updateConnectionRequestRejectedController = async (req, res) => {
-	const result = await updateConnectionRequestRejected(
-		req.user.id,
-		req.params.publicId,
-	);
+	const result = await updateConnectionRequestRejected(req.user._id, req.params.publicId);
 	res.status(200).json({
 		success: true,
 		message: "Connection request rejected",
@@ -44,7 +35,7 @@ export const updateConnectionRequestRejectedController = async (req, res) => {
 };
 export const updateConnectionRequestCancelledController = async (req, res) => {
 	const result = await updateConnectionRequestCancelled(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 	);
 	res.status(200).json({
@@ -54,7 +45,7 @@ export const updateConnectionRequestCancelledController = async (req, res) => {
 	});
 };
 export const listIncomingConnectionRequestsController = async (req, res) => {
-	const result = await listIncomingConnectionRequests(req.user.id);
+	const result = await listIncomingConnectionRequests(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Incoming requests",
@@ -62,7 +53,7 @@ export const listIncomingConnectionRequestsController = async (req, res) => {
 	});
 };
 export const listOutgoingConnectionRequestsController = async (req, res) => {
-	const result = await listOutgoingConnectionRequests(req.user.id);
+	const result = await listOutgoingConnectionRequests(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Outgoing requests",
@@ -71,7 +62,7 @@ export const listOutgoingConnectionRequestsController = async (req, res) => {
 };
 
 export const listConnectionsController = async (req, res) => {
-	const result = await listConnections(req.user.id);
+	const result = await listConnections(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Connections",
@@ -79,10 +70,7 @@ export const listConnectionsController = async (req, res) => {
 	});
 };
 export const deleteConnectionController = async (req, res) => {
-	await deleteConnection(
-		req.user.id,
-		req.params.publicId,
-	);
+	await deleteConnection(req.user._id, req.params.publicId);
 	res.status(200).json({
 		success: true,
 		message: "Connection deleted",

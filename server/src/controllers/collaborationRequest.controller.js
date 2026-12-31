@@ -11,10 +11,7 @@ import {
 } from "../services/collaborationRequest.service.js";
 
 export const applyToProjectController = async (req, res) => {
-	const result = await createCollaborationApplication(
-		req.user.id,
-		req.body,
-	);
+	const result = await createCollaborationApplication(req.user._id, req.body);
 	res.status(201).json({
 		success: true,
 		message: "Collaboration application submitted successfully",
@@ -23,7 +20,7 @@ export const applyToProjectController = async (req, res) => {
 };
 
 export const inviteToProjectController = async (req, res) => {
-	const result = await createCollaborationInvitation(req.user.id, req.body);
+	const result = await createCollaborationInvitation(req.user._id, req.body);
 	res.status(201).json({
 		success: true,
 		message: "Collaboration invitation sent successfully",
@@ -31,12 +28,9 @@ export const inviteToProjectController = async (req, res) => {
 	});
 };
 
-export const updateCollaborationRequestAcceptedController = async (
-	req,
-	res,
-) => {
+export const updateCollaborationRequestAcceptedController = async (req, res) => {
 	const result = await updateCollaborationRequestAccepted(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 	);
 	res.status(200).json({
@@ -46,12 +40,9 @@ export const updateCollaborationRequestAcceptedController = async (
 	});
 };
 
-export const updateCollaborationRequestRejectedController = async (
-	req,
-	res,
-) => {
+export const updateCollaborationRequestRejectedController = async (req, res) => {
 	const result = await updateCollaborationRequestRejected(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 	);
 	res.status(200).json({
@@ -61,12 +52,9 @@ export const updateCollaborationRequestRejectedController = async (
 	});
 };
 
-export const updateCollaborationRequestCancelledController = async (
-	req,
-	res,
-) => {
+export const updateCollaborationRequestCancelledController = async (req, res) => {
 	const result = await updateCollaborationRequestCancelled(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 	);
 	res.status(200).json({
@@ -76,11 +64,8 @@ export const updateCollaborationRequestCancelledController = async (
 	});
 };
 
-export const listOutgoingCollaborationApplicationsController = async (
-	req,
-	res,
-) => {
-	const result = await listOutgoingCollaborationApplications(req.user.id);
+export const listOutgoingCollaborationApplicationsController = async (req, res) => {
+	const result = await listOutgoingCollaborationApplications(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Outgoing collaboration applications retrieved successfully",
@@ -88,11 +73,8 @@ export const listOutgoingCollaborationApplicationsController = async (
 	});
 };
 
-export const listIncomingCollaborationApplicationsController = async (
-	req,
-	res,
-) => {
-	const result = await listIncomingCollaborationApplications(req.user.id);
+export const listIncomingCollaborationApplicationsController = async (req, res) => {
+	const result = await listIncomingCollaborationApplications(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Incoming collaboration applications retrieved successfully",
@@ -100,11 +82,8 @@ export const listIncomingCollaborationApplicationsController = async (
 	});
 };
 
-export const listIncomingCollaborationInvitationsController = async (
-	req,
-	res,
-) => {
-	const result = await listIncomingCollaborationInvitations(req.user.id);
+export const listIncomingCollaborationInvitationsController = async (req, res) => {
+	const result = await listIncomingCollaborationInvitations(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Incoming collaboration invitations",
@@ -112,11 +91,8 @@ export const listIncomingCollaborationInvitationsController = async (
 	});
 };
 
-export const listOutgoingCollaborationInvitationsController = async (
-	req,
-	res,
-) => {
-	const result = await listOutgoingCollaborationInvitations(req.user.id);
+export const listOutgoingCollaborationInvitationsController = async (req, res) => {
+	const result = await listOutgoingCollaborationInvitations(req.user._id, req.query);
 	res.status(200).json({
 		success: true,
 		message: "Outgoing collaboration invitations",

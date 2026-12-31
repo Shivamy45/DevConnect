@@ -1,19 +1,12 @@
+import { catalog } from "./catalog.js";
 import { nanoid } from "nanoid";
 import skillModel from "../models/skill.model.js";
 import ApiError from "../utils/ApiError.js";
+import { toSkillDTO } from "../dtos/skill.dto.js";
 
 export const normalizeSkillName = (name) => name.trim().toLowerCase();
 
-const isSkillPublicId = (value) => /^SKL_[A-Za-z0-9_-]{12}$/.test(value);
-
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const formatSkill = (skill) => ({
-	publicId: skill.publicId,
-	name: skill.name,
-	category: skill.category,
-	icon: skill.icon ?? null,
-});
 
 export const listSkillsBySearch = async (query) => {
 	const searchText = query.trim();
@@ -32,16 +25,15 @@ export const listSkillsBySearch = async (query) => {
 		.lean();
 
 	return {
-		skills: skills.map(formatSkill),
+		skills: skills.map(toSkillDTO),
 	};
 };
 
 export const createSkill = async (skillName) => {
 	const normalizedSkillName = normalizeSkillName(skillName);
 
-	if (!normalizedSkillName) {
-		throw new ApiError(400, "Skill name is required");
-	}
+	if (!catalog.has(normalizedSkillName))
+		throw new ApiError(400, "Choose a skill from the catalog");
 
 	const existingSkill = await skillModel
 		.findOne({ name: normalizedSkillName })
@@ -49,7 +41,7 @@ export const createSkill = async (skillName) => {
 
 	if (existingSkill) {
 		return {
-			skill: formatSkill(existingSkill),
+			skill: toSkillDTO(existingSkill),
 			created: false,
 		};
 	}
@@ -62,7 +54,7 @@ export const createSkill = async (skillName) => {
 		});
 
 		return {
-			skill: formatSkill(skill),
+			skill: toSkillDTO(skill),
 			created: true,
 		};
 	} catch (error) {
@@ -74,7 +66,7 @@ export const createSkill = async (skillName) => {
 
 		if (skill) {
 			return {
-				skill: formatSkill(skill),
+				skill: toSkillDTO(skill),
 				created: false,
 			};
 		}
@@ -83,40 +75,17 @@ export const createSkill = async (skillName) => {
 	}
 };
 
-const resolveSkillValue = async (value) => {
-	const skillValue = value.trim();
-
-	if (!skillValue) {
-		throw new ApiError(400, "Skill name is required");
-	}
-
-	if (!isSkillPublicId(skillValue)) {
-		throw new ApiError(400, "Invalid skill public ID");
-	}
-
-	const skill = await skillModel.findOne({ publicId: skillValue });
-
-	if (!skill) {
-		throw new ApiError(400, "Skill not found");
-	}
-
-	return skill._id;
-};
-
 export const resolveSkills = async (skills = []) => {
-	const resolvedSkills = [];
-
-	for (const skillDetails of skills) {
-		if (typeof skillDetails === "string") {
-			resolvedSkills.push(await resolveSkillValue(skillDetails));
-			continue;
-		}
-
-		resolvedSkills.push({
-			...skillDetails,
-			skill: await resolveSkillValue(skillDetails.skill),
-		});
-	}
-
-	return resolvedSkills;
+	if (!skills.length) return [];
+	const ids = skills.map((item) => (typeof item === "string" ? item : item.skill));
+	const rows = await skillModel
+		.find({ publicId: { $in: ids } })
+		.select("publicId")
+		.lean();
+	const byId = new Map(rows.map((row) => [row.publicId, row._id]));
+	return skills.map((item, index) => {
+		const skill = byId.get(ids[index]);
+		if (!skill) throw new ApiError(400, "Skill not found");
+		return typeof item === "string" ? skill : { ...item, skill };
+	});
 };

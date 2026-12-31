@@ -1,3 +1,6 @@
+import Connection from "../models/connection.model.js";
+import User from "../models/user.model.js";
+import { pairFilter } from "../services/rooms.js";
 import { Router } from "express";
 import {
 	createConnectionRequestController,
@@ -18,6 +21,27 @@ const router = Router();
 router.use(authenticateUser);
 
 router.get("/", listConnectionsController);
+router.get(
+	"/status/:publicId",
+	validate(publicIdParamSchema("USR_", "user")),
+	async (req, res) => {
+		const person = await User.findOne({ publicId: req.params.publicId }).select("_id");
+		const connection =
+			person && (await Connection.findOne(pairFilter(req.user._id, person._id)));
+		res.json({
+			success: true,
+			data: {
+				connection: connection
+					? {
+							publicId: connection.publicId,
+							status: connection.status,
+							outgoing: connection.sender.equals(req.user._id),
+						}
+					: null,
+			},
+		});
+	},
+);
 
 router.post(
 	"/request/:publicId",

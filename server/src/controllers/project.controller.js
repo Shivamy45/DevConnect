@@ -1,4 +1,5 @@
 import {
+	listMyProjects,
 	createProject,
 	updateProject,
 	getProjectByPublicId,
@@ -10,7 +11,7 @@ import {
 } from "../services/project.service.js";
 
 export const getProjectController = async (req, res) => {
-	const result = await getProjectByPublicId(req.params.publicId);
+	const result = await getProjectByPublicId(req.params.publicId, req.user?._id);
 
 	res.status(200).json({
 		success: true,
@@ -22,7 +23,7 @@ export const getProjectController = async (req, res) => {
 };
 
 export const createProjectController = async (req, res) => {
-	const result = await createProject(req.user.id, req.body);
+	const result = await createProject(req.user._id, req.body);
 	res.status(201).json({
 		success: true,
 		message: "Project created successfully",
@@ -33,11 +34,7 @@ export const createProjectController = async (req, res) => {
 };
 
 export const updateProjectController = async (req, res) => {
-	const result = await updateProject(
-		req.user.id,
-		req.body,
-		req.params.publicId,
-	);
+	const result = await updateProject(req.user._id, req.body, req.params.publicId);
 	res.status(200).json({
 		success: true,
 		message: "Project updated successfully",
@@ -48,7 +45,10 @@ export const updateProjectController = async (req, res) => {
 };
 
 export const deleteProjectController = async (req, res) => {
-	await deleteProject(req.user.id, req.params.publicId);
+	await deleteProject(req.user._id, req.params.publicId);
+	await req.app
+		.get("publishMessage")?.(req.params.publicId)
+		.catch(() => console.error("Room refresh failed"));
 	res.status(200).json({
 		success: true,
 		message: "Project deleted successfully",
@@ -57,7 +57,7 @@ export const deleteProjectController = async (req, res) => {
 };
 
 export const searchProjectsController = async (req, res) => {
-	const result = await listProjectsBySearch(req.body);
+	const result = await listProjectsBySearch(req.body, req.user);
 
 	res.status(200).json({
 		success: true,
@@ -65,12 +65,16 @@ export const searchProjectsController = async (req, res) => {
 		data: {
 			projects: result.projects,
 			pagination: result.pagination,
+			matching: result.matching,
 		},
 	});
 };
 
 export const leaveProjectController = async (req, res) => {
-	const result = await leaveProject(req.user.id, req.params.publicId);
+	const result = await leaveProject(req.user._id, req.params.publicId);
+	await req.app
+		.get("publishMessage")?.(req.params.publicId)
+		.catch(() => console.error("Room refresh failed"));
 	res.status(200).json({
 		success: true,
 		message: "Left project successfully",
@@ -82,10 +86,13 @@ export const leaveProjectController = async (req, res) => {
 
 export const removeProjectMemberController = async (req, res) => {
 	const result = await removeProjectMember(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 		req.params.username,
 	);
+	await req.app
+		.get("publishMessage")?.(req.params.publicId)
+		.catch(() => console.error("Room refresh failed"));
 	res.status(200).json({
 		success: true,
 		message: "Project member removed successfully",
@@ -97,7 +104,7 @@ export const removeProjectMemberController = async (req, res) => {
 
 export const updateProjectStatusController = async (req, res) => {
 	const result = await updateProjectStatus(
-		req.user.id,
+		req.user._id,
 		req.params.publicId,
 		req.body.status,
 	);
@@ -109,3 +116,12 @@ export const updateProjectStatusController = async (req, res) => {
 		},
 	});
 };
+
+export async function myProjects(req, res) {
+	const data = await listMyProjects(req.user._id, req.validatedQuery);
+	res.json({ success: true, data });
+}
+export async function listProjectMembers(req, res) {
+	const { project } = await getProjectByPublicId(req.params.publicId, req.user?._id);
+	res.json({ success: true, data: { owner: project.owner, members: project.members } });
+}
