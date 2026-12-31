@@ -157,7 +157,7 @@ export default function App() {
 		}
 	});
 	const location = useLocation();
-	useNavigationMotion(location.pathname);
+	const screen = useNavigationMotion(location);
 	function toggle(id) {
 		const next = saved.includes(id) ? saved.filter((x) => x !== id) : [id, ...saved];
 		save(next);
@@ -256,91 +256,93 @@ export default function App() {
 			<Suspense fallback={null}>
 				<Terrain />
 			</Suspense>
-			<Header key={location.pathname} />
+			<Header key={screen.pathname} />
 			{import.meta.env.DEV && demo && (
 				<div className="demo-note">
 					Local demo · Sample accounts and projects reset on restart
 				</div>
 			)}
-			<Suspense fallback={<Feedback loading />}>
-				<Routes>
-					{["/", "/discover"].map((path) => (
-						<Route key={path} path={path} element={<Directory />} />
-					))}
-					{["login", "signup", "forgot", "reset"].map((mode) => (
+			<div className="route-panel">
+				<Suspense fallback={<Feedback loading />}>
+					<Routes location={screen}>
+						{["/", "/discover"].map((path) => (
+							<Route key={path} path={path} element={<Directory />} />
+						))}
+						{["login", "signup", "forgot", "reset"].map((mode) => (
+							<Route
+								key={mode}
+								path={"/" + mode}
+								element={<Account key={mode} mode={mode} />}
+							/>
+						))}
+						{["/dashboard", "/projects/:id/board"].map((path) => (
+							<Route
+								key={path}
+								path={path}
+								element={
+									<Private>
+										<Work />
+									</Private>
+								}
+							/>
+						))}
+						<Route path="/profile/:username" element={<Profile key={screen.pathname} />} />
 						<Route
-							key={mode}
-							path={"/" + mode}
-							element={<Account key={mode} mode={mode} />}
-						/>
-					))}
-					{["/dashboard", "/projects/:id/board"].map((path) => (
-						<Route
-							key={path}
-							path={path}
+							path="/projects/:id/team"
 							element={
 								<Private>
-									<Work />
+									<Team key={screen.pathname} />
 								</Private>
 							}
 						/>
-					))}
-					<Route path="/profile/:username" element={<Profile key={location.pathname} />} />
-					<Route
-						path="/projects/:id/team"
-						element={
-							<Private>
-								<Team key={location.pathname} />
-							</Private>
-						}
-					/>
-					<Route path="/projects/:id" element={<Project key={location.pathname} />} />
-					{["projects", "network", "notifications"].map((kind) => (
+						<Route path="/projects/:id" element={<Project key={screen.pathname} />} />
+						{["projects", "network", "notifications"].map((kind) => (
+							<Route
+								path={"/" + kind}
+								key={kind}
+								element={
+									<Private>
+										<Lists key={kind} kind={kind} />
+									</Private>
+								}
+							/>
+						))}
 						<Route
-							path={"/" + kind}
-							key={kind}
+							path="/projects/new"
 							element={
 								<Private>
-									<Lists key={kind} kind={kind} />
+									<Editor />
 								</Private>
 							}
 						/>
-					))}
-					<Route
-						path="/projects/new"
-						element={
-							<Private>
-								<Editor />
-							</Private>
-						}
-					/>
-					<Route
-						path="/projects/:id/edit"
-						element={
-							<Private>
-								<Editor />
-							</Private>
-						}
-					/>
-					<Route
-						path="/messages/:id?"
-						element={
-							<Private>
-								<Chat />
-							</Private>
-						}
-					/>
-					<Route
-						path="/settings/:section?"
-						element={
-							<Private>
-								<Settings />
-							</Private>
-						}
-					/>
-					<Route path="*" element={<NotFound />} />
-				</Routes>
-			</Suspense>
+						<Route
+							path="/projects/:id/edit"
+							element={
+								<Private>
+									<Editor />
+								</Private>
+							}
+						/>
+						<Route
+							path="/messages/:id?"
+							element={
+								<Private>
+									<Chat />
+								</Private>
+							}
+						/>
+						<Route
+							path="/settings/:section?"
+							element={
+								<Private>
+									<Settings />
+								</Private>
+							}
+						/>
+						<Route path="*" element={<NotFound />} />
+					</Routes>
+				</Suspense>
+			</div>
 		</Context.Provider>
 	);
 }

@@ -1,0 +1,71 @@
+@media (prefers-reduced-motion: no-preference) {
+	html:not([data-loading-route])[data-motion="page"] .route-panel,
+	html:not([data-loading-route])[data-motion="section"] .route-panel,
+	html:not([data-loading-route])[data-motion="chat"] .thread,
+	html:not([data-loading-route])[data-motion="mobile-chat"] .messenger,
+	html:not([data-loading-route])[data-motion="directory"] .directory-results {
+		view-transition-name: route;
+	}
+	html[data-motion]::view-transition {
+		pointer-events: none;
+	}
+	html[data-motion]::view-transition-group(root) {
+		animation: none;
+	}
+	html[data-motion]::view-transition-old(root) {
+		display: none;
+	}
+	html[data-motion]::view-transition-new(root) {
+		animation: none;
+	}
+	html[data-motion]::view-transition-group(route) {
+		animation: none;
+	}
+	html[data-motion]::view-transition-image-pair(route) {
+		isolation: isolate;
+		overflow: clip;
+	}
+	html[data-motion]::view-transition-old(route),
+	html[data-motion]::view-transition-new(route) {
+		height: auto;
+		object-fit: contain;
+		object-position: top left;
+		mix-blend-mode: normal;
+	}
+	html[data-motion]::view-transition-old(route) {
+		animation: route-away 235ms ease-out both;
+	}
+	html[data-motion]::view-transition-new(route) {
+		animation: route-in 380ms cubic-bezier(0.22, 0.61, 0.28, 1) both;
+	}
+	html[data-motion$="chat"]::view-transition-old(route) {
+		animation: thread-away 215ms ease-out both;
+	}
+	html[data-motion$="chat"]::view-transition-new(route) {
+		animation: thread-in 335ms cubic-bezier(0.22, 0.61, 0.28, 1) both;
+	}
+	@keyframes route-away {
+		to {
+			opacity: 0;
+			transform: translateY(-9px);
+		}
+	}
+	@keyframes route-in {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+	@keyframes thread-away {
+		to {
+			opacity: 0;
+			transform: translateX(calc(var(--travel) * -0.55));
+		}
+	}
+	@keyframes thread-in {
+		from {
+			opacity: 0;
+			transform: translateX(var(--travel));
+		}
+	}
+}
