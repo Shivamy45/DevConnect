@@ -1,3 +1,4 @@
+import MatchPanel from "../components/MatchPanel";
 import { useReflow } from "../motion/navigation";
 import Choice from "../components/Choice";
 import { useEffect, useState } from "react";
@@ -261,102 +262,107 @@ export default function Discover() {
 						</Link>
 					</div>
 				</div>
-				{filters && (
-					<div className="row filter">
-						{[
-							["", "All projects"],
-							["OPEN", "Open to join"],
-							["IN_PROGRESS", "In progress"],
-							["COMPLETED", "Completed"],
-						].map(([v, name]) => (
-							<button
-								key={v}
-								aria-pressed={status === v}
-								onClick={() => update({ status: v, sort: recommended ? null : sort })}
-							>
-								{name}
-							</button>
-						))}
-					</div>
-				)}
-				<div className="meta row">
-					{showMode && (
-						<Choice
-							compact
-							label="Match type"
-							value={mode}
-							options={[
-								["collaboration", "Collaboration"],
-								["mentorship", "Find a mentor"],
-								["exchange", "Skill exchange"],
-							]}
-							onChange={(value) => update({ mode: value })}
-						/>
-					)}
-					{personalized && ["ADD_SKILLS", "ADD_LEARNING_GOALS"].includes(request.data?.matching?.reason) && (
-						<Link to="/settings/skills">
-							{request.data.matching.reason === "ADD_SKILLS"
-								? "Add skills to see match percentages"
-								: "Add learning goals to see matches for this mode"}
-						</Link>
-					)}
-					{demo && (
-						<small>
-							Local preview · Sample {bookmarks ? "data" : people ? "developers" : "projects"}
-						</small>
-					)}
-					{q && (
-						<button
-							onClick={() => {
-								find("");
-								update({ q: "" });
-							}}
-						>
-							“{q}” <X />
-						</button>
-					)}
-				</div>
-				{loading || request.error || error ? (
-					<Feedback kind="cards" loading={loading} error={error || request.error} />
-				) : rows.length ? (
-					<div className="grid-list" ref={grid}>
-						{rows.map((item) => (
-							<Card
-								key={item.publicId}
-								item={item}
-								expanded={expanded === item.publicId}
-								onExpand={() => expand(expanded === item.publicId ? null : item.publicId)}
-							/>
-						))}
-					</div>
-				) : (
-					<Feedback>
-						{bookmarks && !q ? (
-							"Bookmark projects or developers to keep them on this browser."
-						) : recommended ? (
-							<Link to="/settings/skills">No matches yet. Update your skills</Link>
-						) : (
-							<>
-								No results.{" "}
+				<div className={user ? "discovery-layout" : undefined}>
+					{user && <MatchPanel key={user.publicId} mode={people ? mode : "collaboration"} />}
+					<div className="directory-results">
+						{filters && (
+							<div className="row filter">
+								{[
+									["", "All projects"],
+									["OPEN", "Open to join"],
+									["IN_PROGRESS", "In progress"],
+									["COMPLETED", "Completed"],
+								].map(([v, name]) => (
+									<button
+										key={v}
+										aria-pressed={status === v}
+										onClick={() => update({ status: v, sort: recommended ? null : sort })}
+									>
+										{name}
+									</button>
+								))}
+							</div>
+						)}
+						<div className="meta row">
+							{showMode && (
+								<Choice
+									compact
+									label="Match type"
+									value={mode}
+									options={[
+										["collaboration", "Collaboration"],
+										["mentorship", "Find a mentor"],
+										["exchange", "Skill exchange"],
+									]}
+									onChange={(value) => update({ mode: value })}
+								/>
+							)}
+							{personalized && ["ADD_SKILLS", "ADD_LEARNING_GOALS"].includes(request.data?.matching?.reason) && (
+								<Link to="/settings/skills">
+									{request.data.matching.reason === "ADD_SKILLS"
+										? "Add skills to see match percentages"
+										: "Add learning goals to see matches for this mode"}
+								</Link>
+							)}
+							{demo && (
+								<small>
+									Local preview · Sample {bookmarks ? "data" : people ? "developers" : "projects"}
+								</small>
+							)}
+							{q && (
 								<button
 									onClick={() => {
-										set({ tab: kind });
 										find("");
+										update({ q: "" });
 									}}
 								>
-									Clear search and filters
+									“{q}” <X />
 								</button>
-							</>
+							)}
+						</div>
+						{loading || request.error || error ? (
+							<Feedback kind="cards" loading={loading} error={error || request.error} />
+						) : rows.length ? (
+							<div className="grid-list" ref={grid}>
+								{rows.map((item) => (
+									<Card
+										key={item.publicId}
+										item={item}
+										expanded={expanded === item.publicId}
+										onExpand={() => expand(expanded === item.publicId ? null : item.publicId)}
+									/>
+								))}
+							</div>
+						) : (
+							<Feedback>
+								{bookmarks && !q ? (
+									"Bookmark projects or developers to keep them on this browser."
+								) : recommended ? (
+									<Link to="/settings/skills">No matches yet. Update your skills</Link>
+								) : (
+									<>
+										No results.{" "}
+										<button
+											onClick={() => {
+												set({ tab: kind });
+												find("");
+											}}
+										>
+											Clear search and filters
+										</button>
+									</>
+								)}
+							</Feedback>
 						)}
-					</Feedback>
-				)}
-				<Pager
-					pagination={request.data?.pagination}
-					change={(page) => {
-						update({ page });
-						window.scrollTo(0, 0);
-					}}
-				/>
+						<Pager
+							pagination={request.data?.pagination}
+							change={(page) => {
+								update({ page });
+								window.scrollTo(0, 0);
+							}}
+						/>
+					</div>
+				</div>
 			</main>
 		</>
 	);
