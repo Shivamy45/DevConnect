@@ -1,4 +1,3 @@
-import Vista from "../components/Vista";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import { useApp } from "../context/app";
@@ -37,7 +36,6 @@ export function Account({ mode }) {
 	}
 	return (
 		<main className="wrap account-form">
-			<Vista layout="account" icon={mode === "signup" ? "heart" : "key"} />
 			<div className="narrow">
 				<h1>{title}</h1>
 				{state?.sent && <p>If your account exists, check your email for a reset code.</p>}

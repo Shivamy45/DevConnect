@@ -1,4 +1,3 @@
-import Vista from "../components/Vista";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -74,7 +73,6 @@ function NewChat({ close }) {
 					<ArrowLeft />
 				</button>
 				<h2>{group ? "New group" : "New chat"}</h2>
-				<Vista layout="mini" icon={group ? "heart" : "chat"} />
 			</div>
 			<button
 				onClick={() => {
@@ -168,7 +166,6 @@ function Sidebar({ id, version, creating, setCreating }) {
 			<div className="chat-tools">
 				<div className="row">
 					<h1 className="grow">Messages</h1>
-					<Vista layout="mini" icon={mode === "groups" ? "heart" : "mail"} />
 					<button
 						className="icon"
 						title="New chat"
@@ -460,7 +457,6 @@ function Thread({ id, refresh }) {
 					<h2>{conversation.title}</h2>
 					<small title={subtitle}>{subtitle}</small>
 				</div>
-				<Vista layout="mini" icon={conversation.kind === "project" ? "folder" : "chat"} />
 				{conversation.kind === "project" && (
 					<Link className="icon" aria-label="View project" to={"/projects/" + id}>
 						<FolderKanban />
@@ -581,7 +577,7 @@ export default function Chat() {
 					<Thread key={id} id={id} refresh={refresh} />
 				) : (
 					<div className="welcome">
-						<Vista layout="letter" icon="chat" />
+						<MessageCircle />
 						<h2>Your messages</h2>
 						<p>Select a conversation or start a new chat.</p>
 						{!creating && (

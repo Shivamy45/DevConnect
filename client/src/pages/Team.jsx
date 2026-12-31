@@ -1,4 +1,3 @@
-import Vista from "../components/Vista";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus, UserPlus } from "lucide-react";
@@ -180,10 +179,7 @@ export default function Team() {
 	return (
 		<main className="wrap team-screen">
 			<Link to={path}>Back to {item.title}</Link>
-			<div className="vista-heading">
-				<h1>Manage team</h1>
-				<Vista icon="heart" />
-			</div>
+			<h1>Manage team</h1>
 			<div className="team-columns">
 				<section>
 					<h2>

@@ -212,31 +212,22 @@ strong,
 .mobile {
 	display: none;
 }
-.hero {
-	position: relative;
-	background: #12101f;
-	border-bottom: 1px solid #ffffff0d;
-}
 .hero > .wrap {
-	position: relative;
-	height: clamp(255px, 20vw, 340px);
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: start;
+	display: grid;
+	grid-template-columns: 1fr minmax(320px, 42%);
+	gap: 8px 24px;
+	padding: 36px 0 24px;
 }
 .hero h1 {
-	font-size: clamp(42px, 3.65vw, 60px);
-	font-weight: 800;
-	line-height: 1.13;
+	font-size: 38px;
 }
 .hero p {
-	font-size: 16px;
-	color: #d2cfdf;
-	margin: 10px 0 24px;
+	color: var(--soft);
+	text-wrap: pretty;
 }
 .search {
-	width: min(480px, 48%);
+	grid-area: 1 / 2 / 3 / 3;
+	align-self: center;
 	padding: 0 14px 0 18px;
 	background: #1f1e2b;
 	border: 1px solid #494557;
@@ -557,9 +548,6 @@ input::file-selector-button {
 	.tabs {
 		height: 60px;
 	}
-	.hero > .wrap {
-		height: 235px;
-	}
 }
 @media (max-width: 820px) {
 	.mobile {
@@ -591,9 +579,13 @@ input::file-selector-button {
 	.current:after {
 		display: none;
 	}
-	.hero p {
-		max-width: 39%;
-		text-wrap: balance;
+	.hero > .wrap {
+		grid-template-columns: 1fr;
+		padding: 24px 0 10px;
+	}
+	.search {
+		grid-area: auto;
+		margin-top: 10px;
 	}
 	.tabs {
 		width: 100%;
@@ -631,25 +623,10 @@ input::file-selector-button {
 		grid-template-columns: 1fr;
 		gap: 15px;
 	}
-	.hero > .wrap {
-		height: 258px;
-		justify-content: start;
-		padding-top: 24px;
-	}
 	.hero h1 {
-		font-size: 35px;
-	}
-	.hero p {
-		font-size: 14px;
-		max-width: 100%;
-		text-wrap: pretty;
-		margin: 6px 0;
-		line-height: 1.4;
+		font-size: 32px;
 	}
 	.search {
-		position: absolute;
-		bottom: 16px;
-		width: 100%;
 		height: 44px;
 		background: #1b1a28f5;
 	}
@@ -718,12 +695,6 @@ input::file-selector-button {
 	}
 	.brand {
 		font-size: 16px;
-	}
-}
-@media (min-width: 821px) and (max-width: 1050px) {
-	.hero p {
-		max-width: 40%;
-		text-wrap: balance;
 	}
 }
 @media (min-width: 1051px) and (max-width: 1180px) {
@@ -1280,5 +1251,27 @@ dialog form.stack {
 	}
 	.weighted .choice:nth-child(3) {
 		grid-area: 2/2/3/4;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.card .mark,
+	.card .avatar,
+	.save svg,
+	.primary,
+	.work-tabs svg,
+	nav svg {
+		transition: transform 180ms ease-out;
+	}
+	.card:is(:hover, :focus-within) :is(.mark, .avatar),
+	.work-tabs :is(a, button):hover svg,
+	nav a:hover svg {
+		transform: translateY(-2px) rotate(-5deg);
+	}
+	.save:hover svg {
+		transform: scale(1.16);
+	}
+	.primary:active:not(:disabled) {
+		transform: scale(0.975);
 	}
 }

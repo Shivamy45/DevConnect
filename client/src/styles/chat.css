@@ -307,8 +307,11 @@
 	gap: 12px;
 	padding: 26px;
 }
-.thread .welcome {
-	width: min(100%, 450px);
+.welcome > svg {
+	width: 54px;
+	height: 54px;
+	color: var(--violet);
+	stroke-width: 1.4;
 }
 .welcome h2 {
 	font-size: 24px;

@@ -1,4 +1,3 @@
-import Vista from "./components/Vista";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, NavLink, Link, Navigate, useLocation } from "react-router-dom";
 import {
@@ -119,7 +118,6 @@ function Directory() {
 function NotFound() {
 	return (
 		<Feedback>
-			<Vista layout="letter" icon="flag" />
 			Page unavailable. <Link to="/">Back to discovery</Link>
 		</Feedback>
 	);

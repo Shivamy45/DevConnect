@@ -10,17 +10,11 @@
 	gap: 5%;
 }
 .account-form {
-	display: grid;
-	grid-template-columns: 1.2fr 1fr;
-	align-items: stretch;
-	margin: 4vh auto;
-	gap: 5%;
+	padding-top: clamp(32px, 10vh, 104px);
 }
 .account-form .narrow {
 	margin: auto;
-	padding: 36px 0;
-	width: 100%;
-	max-width: 520px;
+	width: min(100%, 460px);
 }
 .connections-grid,
 .repo-grid {
@@ -437,7 +431,6 @@ progress::-moz-progress-bar {
 	.work-split,
 	.work-fields.stack,
 	.project-split,
-	.account-form,
 	.profile-layout,
 	.connections-grid,
 	.kanban {
@@ -451,9 +444,6 @@ progress::-moz-progress-bar {
 	}
 	.work-fields > button {
 		justify-self: stretch;
-	}
-	.account-form .narrow {
-		padding: 0;
 	}
 	.profile-layout aside > .avatar {
 		width: 112px;
