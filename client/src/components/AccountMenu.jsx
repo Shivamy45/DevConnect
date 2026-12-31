@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Pencil, UserRound } from "lucide-react";
+import { LogOut, Pencil, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/app";
 import { api } from "../services/api";
@@ -63,7 +63,7 @@ export default function AccountMenu({ closeNavigation }) {
 				}}
 			>
 				<Avatar person={user} />
-				<ChevronDown />
+				<span aria-hidden="true" className="account-hint">Open user menu</span>
 			</button>
 			{open && (
 				<div id="account-links">
