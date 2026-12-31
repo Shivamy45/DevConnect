@@ -602,3 +602,123 @@ progress::-moz-progress-bar {
 		height: 31px;
 	}
 }
+
+.dashboard-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	gap: 20px;
+}
+.dashboard-tile {
+	min-width: 0;
+	border-radius: 20px;
+	border: 1px solid var(--line);
+	padding: clamp(18px, 2vw, 32px);
+}
+.dashboard-tile:first-child {
+	grid-row: span 2;
+}
+.tile-title {
+	min-height: 40px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid var(--line);
+}
+.tile-title h2 small {
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 4px;
+	background: #ffffff0c;
+	border-radius: 7px;
+	padding: 3px 7px;
+	color: var(--soft);
+	font-variant-numeric: tabular-nums;
+}
+.tile-title a {
+	font-size: 13px;
+	color: var(--violet);
+}
+.tile-title[draggable="true"] {
+	cursor: grab;
+	user-select: none;
+}
+.tile-title[draggable="true"]:active {
+	cursor: grabbing;
+}
+.reorder-controls {
+	gap: 3px;
+}
+.reorder-controls .icon {
+	border: 1px solid var(--line);
+	color: white;
+}
+.reorder-controls .icon:disabled {
+	opacity: 0.3;
+}
+.layout-notice {
+	color: var(--soft);
+	margin-bottom: 20px;
+}
+.dashboard-grid .dashboard-tile[data-over="true"] {
+	border: 1px dashed var(--violet);
+	background: #282038;
+}
+.dashboard-tile .work-line:last-child {
+	border-bottom: 0;
+}
+.dashboard-tile .work-line {
+	gap: 12px;
+	padding: 20px 8px;
+}
+.dashboard-tile .work-empty {
+	padding-bottom: 0;
+}
+.dashboard-tile[data-widget="milestones"] .work-line > svg {
+	color: #ffb282;
+}
+.dashboard-tile:first-child .tile-title h2 {
+	font-size: 22px;
+}
+.dashboard-tile .work-line:first-of-type {
+	margin-top: 6px;
+}
+.dashboard-tile .completion {
+	max-width: none;
+}
+@media (max-width: 940px) {
+	.dashboard-grid {
+		grid-template-columns: 100%;
+	}
+	.dashboard-tile:first-child {
+		grid-row: auto;
+	}
+}
+@media (max-width: 540px) {
+	.work-head:has(.reorder) .grow {
+		flex-basis: 45%;
+	}
+	.dashboard-tile {
+		padding: 16px;
+	}
+	.tile-title {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.dashboard-tile .tile-title h2,
+	.dashboard-tile:first-child .tile-title h2 {
+		font-size: 16px;
+	}
+	.dashboard-tile .work-line {
+		padding-inline: 4px;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.dashboard-tile .work-line .grow {
+		min-width: 55%;
+	}
+	.dashboard-tile .work-line time {
+		margin-left: auto;
+	}
+	.dashboard-tile .work-toggle button {
+		padding: 0 8px;
+	}
+}

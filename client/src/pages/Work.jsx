@@ -1,6 +1,6 @@
 import { useReflow } from "../motion/navigation";
 import { Repository } from "../components/GitHub";
-import { GitBranch } from "lucide-react";
+import { GitBranch, ArrowLeftRight, ArrowUp, ArrowDown, GripVertical, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -81,20 +81,122 @@ export default function Work() {
 		<Dashboard projects={result.data.projects} />
 	);
 }
+const widgets = ["tasks", "boards", "milestones"];
+const names = { tasks: "My tasks", boards: "Project boards", milestones: "Upcoming milestones" };
+
+function storedLayout(key) {
+	try {
+		const order = JSON.parse(localStorage.getItem(key));
+		if (
+			Array.isArray(order) &&
+			order.length === widgets.length &&
+			widgets.every((w) => order.includes(w))
+		)
+			return order;
+	} catch {
+		// Storage is optional.
+	}
+	return widgets;
+}
+
 function Dashboard({ projects }) {
 	const { user } = useApp();
 	const [filter, set] = useState("Open");
+	const key = "dc-dashboard-" + user.publicId;
+	const [order, arrange] = useState(() => storedLayout(key));
+	const [editing, edit] = useState(false);
+	const [over, highlight] = useState(null);
+	const [notice, announce] = useState("");
+	const tiles = useReflow();
+	function move(widget, to) {
+		if (!order.includes(widget) || to < 0 || to >= order.length) return;
+		const next = order.filter((item) => item !== widget);
+		next.splice(to, 0, widget);
+		arrange(next);
+		try {
+			localStorage.setItem(key, JSON.stringify(next));
+			announce(names[widget] + " moved to position " + (to + 1));
+		} catch {
+			announce("Layout changed for this visit only.");
+		}
+	}
+
 	const assigned = projects.flatMap((p) => p.tasks.map((t) => ({ ...t, p }))).sort(byDate);
 	const visible = assigned.filter((t) =>
-		filter === "Done"
-			? t.status === "done"
-			: t.status !== "done" && t.p.status !== "COMPLETED",
+		filter === "Done" ? t.status === "done" : t.status !== "done" && t.p.status !== "COMPLETED",
 	);
 	const goals = projects
 		.filter((p) => p.status !== "COMPLETED")
 		.flatMap((p) => p.milestones.map((m) => ({ ...m, p })))
 		.filter((m) => !m.total || m.done < m.total)
 		.sort(byDate);
+	const panels = {
+		tasks: (
+			<>
+				{visible.length ? (
+					visible.map((t) => {
+						const [, label, Icon] = stages.find((s) => s[0] === t.status);
+						return (
+							<Link
+								className="row work-line"
+								to={path(t.p) + "?task=" + t.id}
+								key={t.p.publicId + t.id}
+							>
+								<Icon className={t.status} aria-label={label} />
+								<div className="grow">
+									<b>{t.title}</b>
+									<small>
+										{t.p.title} · {label}
+									</small>
+								</div>
+								<Due item={t} />
+							</Link>
+						);
+					})
+				) : (
+					<p className="work-empty">
+						{filter === "Done" ? "No completed tasks yet." : "No open tasks assigned to you."}
+					</p>
+				)}
+			</>
+		),
+		boards: (
+			<>
+				{projects.map((p) => (
+					<Link className="work-line row" key={p.publicId} to={path(p)}>
+						<Mark item={p} />
+						<div className="grow">
+							<b>{p.title}</b>
+							{p.status === "COMPLETED" ? <small>Completed</small> : <Progress {...p} />}
+						</div>
+					</Link>
+				))}
+				{!projects.length && (
+					<Link className="work-line row" to="/">
+						Find a project to join
+					</Link>
+				)}
+			</>
+		),
+		milestones: (
+			<>
+				{goals.map((m) => (
+					<Link className="row work-line" key={m.id} to={path(m.p) + "?view=milestones"}>
+						<Flag />
+						<div className="grow">
+							<b>{m.title}</b>
+							<small>
+								{m.p.title} · {m.done} of {m.total} done
+							</small>
+						</div>
+						<Due item={m} />
+					</Link>
+				))}
+				{!goals.length && <p className="work-empty">No upcoming milestones.</p>}
+			</>
+		),
+	};
+	const counts = { tasks: visible.length, boards: projects.length, milestones: goals.length };
 	return (
 		<main className="wrap section work">
 			<div className="row work-head">
@@ -104,85 +206,96 @@ function Dashboard({ projects }) {
 						@{user.username}
 					</Link>
 				</div>
+				<button
+					className="reorder"
+					aria-pressed={editing}
+					onClick={() => {
+						edit(!editing);
+						announce("");
+					}}
+				>
+					{editing ? <Check /> : <ArrowLeftRight />}
+					{editing ? "Finish arranging" : "Arrange"}
+				</button>
 				<Link className="button primary" to="/projects/new">
 					<Plus />
 					New project
 				</Link>
 			</div>
-			<div className="work-split">
-				<section>
-					<div className="row">
-						<h2 className="grow">My tasks</h2>
-						<div className="work-toggle">
-							{["Open", "Done"].map((f) => (
-								<button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
-									{f}
-								</button>
-							))}
+			<div className={editing ? "layout-notice" : "sr-only"} role="status">
+				{notice ||
+					(editing && "Drag a panel or use the arrows. Your layout is saved on this browser.")}
+			</div>
+			<div className="dashboard-grid" ref={tiles}>
+				{order.map((widget, index) => (
+					<section
+						key={widget}
+						className="dashboard-tile"
+						data-flow={widget}
+						data-over={over === widget}
+						data-widget={widget}
+						aria-label={names[widget]}
+						onDragOver={(event) => {
+							if (editing) {
+								event.preventDefault();
+								highlight(widget);
+							}
+						}}
+						onDrop={(event) => {
+							if (!editing) return;
+							event.preventDefault();
+							highlight(null);
+							move(event.dataTransfer.getData("application/x-devconnect-widget"), index);
+						}}
+					>
+						<div
+							className="row tile-title"
+							draggable={editing}
+							onDragStart={(event) => {
+								if (!editing) return;
+								event.dataTransfer.setData("application/x-devconnect-widget", widget);
+								event.dataTransfer.effectAllowed = "move";
+							}}
+							onDragEnd={() => highlight(null)}
+						>
+							{editing && <GripVertical />}
+							<h2 className="grow">
+								{names[widget]} <small>{counts[widget]}</small>
+							</h2>
+							{editing ? (
+								<div className="row reorder-controls">
+									<button
+										className="icon"
+										aria-label={"Move " + names[widget] + " earlier"}
+										disabled={!index}
+										onClick={() => move(widget, index - 1)}
+									>
+										<ArrowUp />
+									</button>
+									<button
+										className="icon"
+										aria-label={"Move " + names[widget] + " later"}
+										disabled={index === order.length - 1}
+										onClick={() => move(widget, index + 1)}
+									>
+										<ArrowDown />
+									</button>
+								</div>
+							) : widget === "tasks" ? (
+								<div className="work-toggle">
+									{["Open", "Done"].map((f) => (
+										<button key={f} aria-pressed={filter === f} onClick={() => set(f)}>
+											{f}
+										</button>
+									))}
+								</div>
+							) : (
+								widget === "boards" && <Link to="/projects">My projects</Link>
+							)}
 						</div>
-					</div>
-					{visible.length ? (
-						visible.map((t) => {
-							const [, label, Icon] = stages.find((s) => s[0] === t.status);
-							return (
-								<Link
-									className="row work-line"
-									to={path(t.p) + "?task=" + t.id}
-									key={t.p.publicId + t.id}
-								>
-									<Icon className={t.status} aria-label={label} />
-									<div className="grow">
-										<b>{t.title}</b>
-										<small>
-											{t.p.title} · {label}
-										</small>
-									</div>
-									<Due item={t} />
-								</Link>
-							);
-						})
-					) : (
-						<p className="work-empty">
-							{filter === "Done"
-								? "No completed tasks yet."
-								: "No open tasks assigned to you."}
-						</p>
-					)}
-					<h2 className="work-sub">Upcoming milestones</h2>
-					{goals.map((m) => (
-						<Link className="row work-line" key={m.id} to={path(m.p) + "?view=milestones"}>
-							<Flag />
-							<div className="grow">
-								<b>{m.title}</b>
-								<small>
-									{m.p.title} · {m.done} of {m.total} done
-								</small>
-							</div>
-							<Due item={m} />
-						</Link>
-					))}
-					{!goals.length && <p className="work-empty">No upcoming milestones.</p>}
-				</section>
-				<aside>
-					<div className="row">
-						<h2 className="grow">Project boards</h2>
-						<Link to="/projects">My projects</Link>
-					</div>
-					{projects.map((p) => (
-						<Link className="work-line row" key={p.publicId} to={path(p)}>
-							<Mark item={p} />
-							<div className="grow">
-								<b>{p.title}</b>
-								{p.status === "COMPLETED" ? <small>Completed</small> : <Progress {...p} />}
-							</div>
-						</Link>
-					))}
-					{!projects.length && (
-						<Link className="work-line row" to="/">
-							Find a project to join
-						</Link>
-					)}
-				</aside>
+						{panels[widget]}
+					</section>
+				))}
 			</div>
 		</main>
 	);
