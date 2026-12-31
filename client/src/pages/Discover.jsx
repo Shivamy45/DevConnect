@@ -261,7 +261,7 @@ export default function Discover() {
 						</Link>
 					</div>
 				</div>
-				<div className={user ? "discovery-layout" : undefined}>
+				<div className={user ? "discovery-layout" : "guest-directory"}>
 					{user && <MatchPanel key={user.publicId} mode={people ? mode : "collaboration"} />}
 					<div className="directory-results">
 						{filters && (
