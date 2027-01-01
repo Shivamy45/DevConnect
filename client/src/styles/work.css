@@ -567,21 +567,6 @@ progress::-moz-progress-bar {
 	}
 }
 @media (max-width: 460px) {
-	header .account {
-		gap: 4px;
-	}
-	header .brand {
-		font-size: 17px;
-		gap: 6px;
-	}
-	header .brand span {
-		font-size: 20px;
-	}
-	header .account .icon {
-		width: 30px;
-		min-width: 30px;
-		padding: 0;
-	}
 	header .account .avatar {
 		width: 31px;
 		height: 31px;

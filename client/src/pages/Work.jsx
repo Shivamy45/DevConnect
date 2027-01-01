@@ -323,7 +323,8 @@ function Board({ board: b, refresh }) {
 			showList(next);
 			return;
 		}
-		document.startViewTransition(() => flushSync(() => showList(next)));
+		const transition = document.startViewTransition(() => flushSync(() => showList(next)));
+		transition.ready.catch(() => {});
 	}
 	const [drag, hover] = useState("");
 	const [error, fail] = useState("");

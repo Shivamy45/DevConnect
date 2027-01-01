@@ -156,9 +156,9 @@ export default function Discover() {
 	const loading = user === undefined || checking || request.loading || (bookmarks && !local && !error);
 	return (
 		<>
-			<section className="hero">
+			<section className="hero" aria-labelledby="discover-heading">
 				<div className="wrap">
-					<h1>Discover</h1>
+					<h1 id="discover-heading">Discover</h1>
 					<p>Find your next project or the people to build it with.</p>
 					<form
 						role="search"

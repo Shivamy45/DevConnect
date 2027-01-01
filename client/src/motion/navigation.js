@@ -161,6 +161,8 @@ export function useNavigationMotion(location) {
 					});
 				});
 			});
+			// Resizing or rotating during capture cancels the animation, not navigation.
+			transition.ready.catch(() => {});
 			transition.finished.finally(() => {
 				if (!cancelled) clear();
 			});

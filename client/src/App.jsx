@@ -1,5 +1,5 @@
 import { useNavigationMotion } from "./motion/navigation";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Route, Routes, NavLink, Link, Navigate, useLocation } from "react-router-dom";
 import {
 	LayoutDashboard,
@@ -35,12 +35,31 @@ function Header() {
 	const { user, count } = useApp();
 	const location = useLocation();
 	const [open, show] = useState(false);
+	const navigation = useRef(null);
+	const toggle = useRef(null);
+	useEffect(() => {
+		if (!open) return;
+		const desktop = matchMedia("(min-width: 821px)");
+		const close = () => show(false);
+		function outside({ target }) {
+			if (!navigation.current?.contains(target) && !toggle.current?.contains(target)) close();
+		}
+		navigation.current.querySelector("a")?.focus({ preventScroll: true });
+		document.addEventListener("pointerdown", outside);
+		document.addEventListener("focusin", outside);
+		desktop.addEventListener("change", close);
+		return () => {
+			document.removeEventListener("pointerdown", outside);
+			document.removeEventListener("focusin", outside);
+			desktop.removeEventListener("change", close);
+		};
+	}, [open]);
 	return (
 		<header
 			onKeyDown={(event) => {
 				if (event.key === "Escape" && open) {
 					show(false);
-					event.currentTarget.querySelector(".mobile").focus();
+					toggle.current.focus();
 				}
 			}}
 		>
@@ -48,7 +67,7 @@ function Header() {
 				<Link className="brand" to="/">
 					<span aria-hidden>&lt;/&gt;</span>DevConnect
 				</Link>
-				<nav className={open ? "open" : ""} aria-label="Main">
+				<nav id="navigation" ref={navigation} className={open ? "open" : ""} aria-label="Main">
 					{!user ? (
 						<>
 							<Link to="/discover" onClick={() => show(false)}><FolderKanban /> Projects</Link>
@@ -98,6 +117,8 @@ function Header() {
 						</>
 					)}
 					<button
+						ref={toggle}
+						aria-controls="navigation"
 						aria-label="Toggle navigation"
 						aria-expanded={open}
 						className="mobile icon"
@@ -133,9 +154,11 @@ function Directory() {
 }
 function NotFound() {
 	return (
-		<Feedback>
-			Page unavailable. <Link to="/discover">Back to discovery</Link>
-		</Feedback>
+		<main className="wrap unavailable">
+			<h1>Page not found</h1>
+			<p>Check the address or browse projects and developers.</p>
+			<Link className="button primary" to="/discover">Back to discovery</Link>
+		</main>
 	);
 }
 export default function App() {
@@ -191,10 +214,12 @@ export default function App() {
 				e.key === "/" &&
 				!e.metaKey &&
 				!e.ctrlKey &&
+				!e.altKey &&
+				!document.querySelector("dialog[open]") &&
 				!e.target.matches("input,textarea,[role=combobox],[role=option]")
 			) {
 				const input = document.querySelector("input[type=search]");
-				if (input) {
+				if (input?.getClientRects().length) {
 					e.preventDefault();
 					input.focus();
 				}
@@ -256,13 +281,14 @@ export default function App() {
 			<Suspense fallback={null}>
 				<Terrain />
 			</Suspense>
+			<a className="skip-link" href="#page-content">Skip to content</a>
 			<Header key={screen.pathname} />
 			{import.meta.env.DEV && demo && (
-				<div className="demo-note">
+				<div className="demo-note" role="status">
 					Local demo · Sample accounts and projects reset on restart
 				</div>
 			)}
-			<div className="route-panel">
+			<div className="route-panel" id="page-content" tabIndex={-1}>
 				<Suspense fallback={<Feedback loading />}>
 					<Routes location={screen}>
 						{["/", "/discover"].map((path) => (

@@ -1,7 +1,6 @@
 .messenger {
-	--offset: 122px;
-	height: calc(100dvh - var(--offset));
-	min-height: 420px;
+	height: calc(100% - 48px);
+	min-height: 0;
 	display: grid;
 	grid-template-columns: minmax(315px, 32%) minmax(0, 1fr);
 	margin: 24px auto;
@@ -11,8 +10,18 @@
 	background: #18181e;
 	padding: 0;
 }
-.messenger.preview {
-	height: calc(100dvh - var(--offset) - 30px);
+/* Size the conversation from the actual space left by the header and banner. */
+#root:has(.messenger) {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+}
+#root:has(.messenger) > :is(header, .demo-note) {
+	flex: none;
+}
+.route-panel:has(.messenger) {
+	flex: 1;
+	min-height: 0;
 }
 .inbox,
 .thread,
@@ -30,7 +39,7 @@
 	padding: 19px;
 	gap: 15px;
 }
-.chat-tools h1 {
+.chat-tools h2 {
 	font-size: 23px;
 }
 .chat-tools .icon svg,
@@ -325,7 +334,7 @@
 		margin: 0;
 		border: none;
 		border-radius: 0;
-		--offset: 73px;
+		height: 100%;
 		grid-template-columns: 1fr;
 		min-height: 0;
 	}
@@ -341,7 +350,7 @@
 		gap: 8px;
 	}
 	.composer {
-		margin: 0 9px 10px;
+		margin: 0 9px max(10px, env(safe-area-inset-bottom));
 		padding: 6px;
 	}
 	.bubble {
@@ -352,13 +361,45 @@
 	}
 }
 @media (max-width: 680px) {
-	.messenger {
-		--offset: 63px;
-	}
 	.switches button {
 		padding: 0 10px;
 	}
 	.composer textarea {
 		font-size: 16px;
+	}
+}
+
+@media (max-width: 820px), (max-height: 560px) {
+	.contacts {
+		overflow-y: auto;
+	}
+	.contacts .chat-scroll {
+		flex: 1 0 auto;
+	}
+	.chat-tools .icon,
+	.thread-title .icon,
+	.composer :is(.clip, button.primary) {
+		width: 44px;
+		height: 44px;
+	}
+	.switches {
+		flex-wrap: wrap;
+	}
+	.switches button {
+		min-height: 44px;
+	}
+}
+@media (max-height: 560px) {
+	.chat-tools, .contacts {
+		padding: 8px 12px;
+	}
+	.chat-tools label {
+		margin: 6px 0;
+	}
+	.thread-title {
+		padding-block: 5px;
+	}
+	.composer textarea {
+		max-height: 15dvh;
 	}
 }

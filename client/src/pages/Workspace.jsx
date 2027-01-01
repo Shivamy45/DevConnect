@@ -34,6 +34,15 @@ function MessageContact({ person }) {
 		</>
 	);
 }
+const networkEmpty = {
+	connections: "You have no connections yet.",
+	incoming: "No connection requests to review.",
+	outgoing: "You haven’t sent any connection requests.",
+	"applications/incoming": "No project applications to review.",
+	"applications/outgoing": "You haven’t applied to any projects.",
+	"invitations/incoming": "No project invitations to review.",
+	"invitations/outgoing": "You haven’t sent any project invitations.",
+};
 const views = {
 	connections: "Connections",
 	incoming: "Requests",
@@ -243,7 +252,12 @@ export function Lists({ kind }) {
 						)
 					) : (
 						<>
-							Nothing here yet. <Link to="/">Explore projects</Link>
+							{network ? networkEmpty[view] : "You haven’t joined a project yet."}{" "}
+							{network && view !== "applications/outgoing" ? (
+								<Link to="/discover?tab=users">Browse developers</Link>
+							) : (
+								<Link to="/discover">Explore projects</Link>
+							)}
 						</>
 					)}
 				</Feedback>

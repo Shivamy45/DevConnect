@@ -167,7 +167,7 @@ function Sidebar({ id, version, creating, setCreating }) {
 		<>
 			<div className="chat-tools">
 				<div className="row">
-					<h1 className="grow">Messages</h1>
+					<h2 className="grow">Messages</h2>
 					<button
 						className="icon"
 						title="New chat"
@@ -546,7 +546,7 @@ function Thread({ id, refresh }) {
 }
 export default function Chat() {
 	const { id } = useParams();
-	const { socket, demo } = useApp();
+	const { socket } = useApp();
 	const [creating, setCreating] = useState(false);
 	const [version, update] = useState(0);
 	const pending = useRef(null);
@@ -571,7 +571,8 @@ export default function Chat() {
 		};
 	}, [socket, refresh]);
 	return (
-		<main className={"messenger wrap" + (id ? " viewing" : "") + (demo ? " preview" : "")}>
+		<main className={"messenger wrap" + (id ? " viewing" : "")}>
+			<h1 className="sr-only">Messages</h1>
 			<aside className="inbox">
 				<Sidebar id={id} version={version} creating={creating} setCreating={setCreating} />
 			</aside>
