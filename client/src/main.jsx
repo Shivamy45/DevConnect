@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import "./styles/work.css";
 import "./styles/spatial.css";
+import "./styles/glass.css";
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
