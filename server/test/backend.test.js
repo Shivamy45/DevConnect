@@ -1714,3 +1714,36 @@ test("GitHub OAuth state, project ownership, signed refresh, attribution and dis
 	assert.equal((await api("GET", path, owner.cookies)).data.repository, null);
 	assert.equal((await post(payload)).status, 401);
 });
+
+test("sent requests are private, paginated and cancellable across request types", async () => {
+	const sender = await register("OutboxSender"), peer = await register("OutboxPeer");
+	const sent = async (user, page = 1) =>
+		(await api("GET", "notifications/sent?limit=1&page=" + page, user.cookies)).data;
+	assert.equal((await api("GET", "notifications/sent")).status, 401);
+	await sendConnection(sender, peer);
+	const id = await project();
+	const application = await api("POST", requests + "apply", sender.cookies, {
+		projectPublicId: id, message: "I can help with testing",
+	});
+	const alert = (await inboxFor(owner, "?type=APPLICATION_RECEIVED")).notifications
+		.find(n => n.requestPublicId === application.data.collaborationRequest.publicId);
+	assert.equal(alert.requestStatus, "pending");
+	assert.equal(alert.requestMessage, "I can help with testing");
+	const first = await sent(sender);
+	assert.equal(first.pagination.hasMore, true);
+	assert.equal(first.requests[0].project.publicId, id);
+	assert.equal(first.requests[0].type, "APPLICATION");
+	const connection = (await sent(sender, 2)).requests[0];
+	assert.equal(connection.receiver.publicId, peer.publicId);
+	assert.equal(connection.type, "CONNECTION");
+	assert.deepEqual((await sent(peer)).requests, []);
+	assert.equal((await api("PATCH", "connections/" + connection.publicId + "/cancel", sender.cookies)).status, 200);
+	assert.equal((await api("PATCH", requests + first.requests[0].publicId + "/cancel", sender.cookies)).status, 200);
+	assert.deepEqual((await sent(sender)).requests, []);
+	const invitation = await invite(id, peer);
+	const outgoing = (await sent(owner)).requests[0];
+	assert.equal(outgoing.type, "INVITATION");
+	assert.equal(outgoing.publicId, invitation.data.collaborationRequest.publicId);
+	assert.equal((await api("PATCH", requests + outgoing.publicId + "/cancel", owner.cookies)).status, 200);
+	assert.equal(await notificationCount(peer), 0);
+});

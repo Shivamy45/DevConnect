@@ -60,6 +60,7 @@ collaborationRequestSchema.index(
 	},
 );
 
+collaborationRequestSchema.index({ senderId: 1, status: 1, createdAt: -1, _id: -1 });
 collaborationRequestSchema.index({ senderId: 1, type: 1, createdAt: -1, _id: -1 });
 collaborationRequestSchema.index({ receiverId: 1, type: 1, createdAt: -1, _id: -1 });
 

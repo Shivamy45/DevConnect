@@ -6,6 +6,7 @@ import { publicIdParamSchema } from "../validations/common.validation.js";
 import { titles } from "../models/notification.model.js";
 import {
 	inbox,
+	sentRequests,
 	unreadCount,
 	markOne,
 	markAll,
@@ -29,6 +30,10 @@ router.use(authenticateUser, (req, res, next) => {
 });
 router.get("/", validate(listSchema), async (req, res) => {
 	res.json({ success: true, data: await inbox(req.user._id, req.validatedQuery) });
+});
+const sentSchema = z.object({ query: listSchema.shape.query.pick({ page: true, limit: true }) });
+router.get("/sent", validate(sentSchema), async (req, res) => {
+	res.json({ success: true, data: await sentRequests(req.user._id, req.validatedQuery) });
 });
 router.get("/unread-count", async (req, res) => {
 	res.json({ success: true, data: { unreadCount: await unreadCount(req.user._id) } });

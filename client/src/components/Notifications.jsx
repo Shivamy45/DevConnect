@@ -23,9 +23,34 @@ function destination(item, user) {
 	}
 }
 
+function sentItem(request) {
+	const { publicId, type, receiver, project, createdAt } = request;
+	const label = {
+		CONNECTION: "Connection request",
+		APPLICATION: "Application",
+		INVITATION: "Invitation",
+	}[type];
+	return {
+		publicId,
+		createdAt,
+		project,
+		actor: receiver,
+		isRead: true,
+		message: [label + " to " + (receiver?.name || "Deleted user"), project?.title]
+			.filter(Boolean)
+			.join(" · "),
+		connectionPublicId: type === "CONNECTION" ? publicId : undefined,
+		requestPublicId: type === "CONNECTION" ? undefined : publicId,
+		requestStatus: "pending",
+		cancelLabel: "Cancel " + label.toLowerCase(),
+	};
+}
+
 function Inbox({ close, initial }) {
 	const { user, socket, count, notify } = useApp();
-	const [unread, filter] = useState(initial.get("unread") === "true");
+	const [tab, filter] = useState(initial.get("unread") === "true" ? "Unread" : "All");
+	const unread = tab === "Unread";
+	const sent = tab === "Sent";
 	const [page, go] = useState(Number(initial.get("page")) || 1);
 	const [version, reload] = useState(0);
 	const [busy, setBusy] = useState(false);
@@ -34,13 +59,19 @@ function Inbox({ close, initial }) {
 		data,
 		loading,
 		error: loadError,
-	} = useData(`/notifications?limit=10&page=${page}&unread=${unread}`, null, version);
-	const rows = data?.notifications ?? [];
+	} = useData(
+		sent
+			? `/notifications/sent?limit=10&page=${page}`
+			: `/notifications?limit=10&page=${page}&unread=${unread}`,
+		null,
+		version,
+	);
+	const rows = sent ? (data?.requests ?? []).map(sentItem) : (data?.notifications ?? []);
 	const remaining = data?.unreadCount ?? count;
 
 	useEffect(() => {
-		if (data && !loading) notify(data.unreadCount);
-	}, [data, loading, notify]);
+		if (data && !loading && !sent) notify(data.unreadCount);
+	}, [data, loading, notify, sent]);
 
 	useEffect(() => {
 		const sync = () => reload((v) => v + 1);
@@ -49,16 +80,15 @@ function Inbox({ close, initial }) {
 	}, [socket]);
 
 	async function decide(item, action) {
-		const path =
-			item.type === "CONNECTION_REQUEST"
-				? "/connections/" + item.connectionPublicId
-				: "/collaboration-requests/" + item.requestPublicId;
+		const path = item.connectionPublicId
+			? "/connections/" + item.connectionPublicId
+			: "/collaboration-requests/" + item.requestPublicId;
 		setBusy(true);
 		fail("");
 		try {
 			// The decision endpoint marks the alert read in the same transaction.
 			await api(path + "/" + action, "PATCH");
-			if (unread && rows.length === 1) go(1);
+			if ((unread || sent) && rows.length === 1 && page > 1) go(page - 1);
 		} catch (e) {
 			fail(e.message);
 		} finally {
@@ -91,26 +121,27 @@ function Inbox({ close, initial }) {
 				</button>
 			</div>
 			<div className="row" role="group" aria-label="Show notifications">
-				{[false, true].map((value) => (
+				{["All", "Unread", "Sent"].map((value) => (
 					<button
-						key={String(value)}
-						aria-pressed={unread === value}
+						key={value}
+						aria-pressed={tab === value}
 						onClick={() => {
+							fail("");
 							filter(value);
 							go(1);
 						}}
 					>
-						{value ? "Unread " + remaining : "All"}
+						{value === "Unread" ? "Unread " + remaining : value}
 					</button>
 				))}
-				{remaining > 0 && (
+				{!sent && remaining > 0 && (
 					<button disabled={busy} onClick={() => mark()}>
 						Mark all read
 					</button>
 				)}
 			</div>
 			{error && <p role="alert">{error}</p>}
-			<div className="inbox-feed" key={page + ":" + unread}>
+			<div className="inbox-feed" key={page + ":" + tab}>
 				{loadError ? (
 					<div role="alert">
 						{loadError.message} <button onClick={() => reload((v) => v + 1)}>Retry</button>
@@ -119,7 +150,7 @@ function Inbox({ close, initial }) {
 					rows.map((item) => (
 						<div className="inbox-item" key={item.publicId} data-unread={!item.isRead}>
 							<Link
-								to={destination(item, user)}
+								to={sent && !item.project ? networkPath(user, "outgoing") : destination(item, user)}
 								onClick={() => {
 									if (!item.isRead) mark(item.publicId);
 									close();
@@ -128,6 +159,9 @@ function Inbox({ close, initial }) {
 								<Avatar person={item.actor} />
 								<span>
 									{item.message}
+									{item.requestMessage && (
+										<span className="request-message">{item.requestMessage}</span>
+									)}
 									<Time date={item.createdAt} />
 									{item.requestStatus && item.requestStatus !== "pending" && (
 										<small className="decision">{item.requestStatus}</small>
@@ -147,23 +181,35 @@ function Inbox({ close, initial }) {
 							)}
 							{item.requestStatus === "pending" && (
 								<div className="inbox-actions">
-									<button
-										className="primary"
-										disabled={busy || loading}
-										onClick={() => decide(item, "accept")}
-									>
-										Accept
-									</button>
-									<button disabled={busy || loading} onClick={() => decide(item, "reject")}>
-										Reject
-									</button>
+									{sent ? (
+										<button disabled={busy || loading} onClick={() => decide(item, "cancel")}>
+											{item.cancelLabel}
+										</button>
+									) : (
+										<>
+											<button
+												className="primary"
+												disabled={busy || loading}
+												onClick={() => decide(item, "accept")}
+											>
+												Accept
+											</button>
+											<button disabled={busy || loading} onClick={() => decide(item, "reject")}>
+												Reject
+											</button>
+										</>
+									)}
 								</div>
 							)}
 						</div>
 					))
 				) : (
 					<Feedback loading={loading} kind="rows">
-						{unread ? "No unread notifications." : "No notifications yet."}
+						{sent
+							? "No pending sent requests."
+							: unread
+								? "No unread notifications."
+								: "No notifications yet."}
 					</Feedback>
 				)}
 				<Pager pagination={data?.pagination} change={go} />

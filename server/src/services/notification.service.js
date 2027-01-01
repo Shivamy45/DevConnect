@@ -6,6 +6,7 @@ import { toUserSummaryDTO } from "../dtos/user.dto.js";
 import { afterCommit, transactional } from "../db/transaction.js";
 import ApiError from "../utils/ApiError.js";
 
+const requestTypes = ["CONNECTION_REQUEST", "APPLICATION_RECEIVED", "INVITATION_RECEIVED"];
 const listeners = new Set();
 export function onInboxChange(listener) {
 	listeners.add(listener);
@@ -30,25 +31,29 @@ const withActor = (query) =>
 // lookups at most, including requests handled from another device.
 async function withDecisions(rows) {
 	const connections = rows.filter((r) => r.type === "CONNECTION_REQUEST" && r.connectionPublicId);
-	const invitations = rows.filter((r) => r.type === "INVITATION_RECEIVED" && r.requestPublicId);
+	const collaborations = rows.filter(
+		(r) => ["APPLICATION_RECEIVED", "INVITATION_RECEIVED"].includes(r.type) && r.requestPublicId,
+	);
 	async function statuses(model, alerts, key, receiver) {
 		if (!alerts.length) return;
 		const records = await model
 			.find({
 				publicId: { $in: alerts.map((r) => r[key]) },
 			})
-			.select("publicId status " + receiver)
+			.select("publicId status " + receiver + (model === CollaborationRequest ? " message" : ""))
 			.lean();
 		const byId = new Map(records.map((r) => [r.publicId, r]));
 		for (const alert of alerts) {
 			const record = byId.get(alert[key]);
-			if (record && String(record[receiver]) === String(alert.recipient))
+			if (record && String(record[receiver]) === String(alert.recipient)) {
 				alert.requestStatus = record.status.toLowerCase();
+				if (alert.requestStatus === "pending") alert.requestMessage = record.message;
+			}
 		}
 	}
 	await Promise.all([
 		statuses(Connection, connections, "connectionPublicId", "receiver"),
-		statuses(CollaborationRequest, invitations, "requestPublicId", "receiverId"),
+		statuses(CollaborationRequest, collaborations, "requestPublicId", "receiverId"),
 	]);
 	return rows;
 }
@@ -71,6 +76,7 @@ function dto(row) {
 		connectionPublicId: row.connectionPublicId,
 		requestPublicId: row.requestPublicId,
 		requestStatus: row.requestStatus,
+		requestMessage: row.requestMessage,
 		messagePublicId: row.messagePublicId,
 		sequence: row.sequence,
 		isRead: !!row.readAt,
@@ -94,7 +100,7 @@ export async function notify(type, actor, recipients, project, reference = {}) {
 		})),
 	);
 	changed(
-		ids,
+		requestTypes.includes(type) ? [...ids, actor] : ids,
 		rows.map((row) => row.publicId),
 	);
 }
@@ -102,8 +108,11 @@ export async function notify(type, actor, recipients, project, reference = {}) {
 export async function removeAlerts(filter) {
 	const recipients = await Notification.distinct("recipient", filter);
 	if (!recipients.length) return;
+	const senders = await Notification.distinct("actor", {
+		$and: [filter, { type: { $in: requestTypes } }],
+	});
 	await Notification.deleteMany(filter);
-	changed(recipients);
+	changed([...recipients, ...senders]);
 }
 
 export async function readAlerts(filter) {
@@ -140,6 +149,55 @@ export async function liveAlerts(recipients, created) {
 		updates.get(String(row.recipient)).notifications.push(dto(row));
 	for (const row of counts) updates.get(String(row._id)).unreadCount = row.total;
 	return updates;
+}
+
+// Page both request collections together so a busy category cannot hide older requests.
+// Only populate the visible page, and never expose a recipient's notification or read state.
+export async function sentRequests(sender, { page, limit }) {
+	const sort = { createdAt: -1, _id: -1 };
+	const take = page * limit + 1;
+	const rows = await CollaborationRequest.aggregate([
+		{ $match: { senderId: sender, status: "PENDING" } },
+		{ $sort: sort },
+		{ $limit: take },
+		{ $project: { publicId: 1, type: 1, receiverId: 1, projectId: 1, createdAt: 1 } },
+		{
+			$unionWith: {
+				coll: Connection.collection.name,
+				pipeline: [
+					{ $match: { sender, status: "pending" } },
+					{ $sort: sort },
+					{ $limit: take },
+					{
+						$project: {
+							publicId: 1,
+							type: { $literal: "CONNECTION" },
+							receiverId: "$receiver",
+							createdAt: 1,
+						},
+					},
+				],
+			},
+		},
+		{ $sort: sort },
+		{ $skip: (page - 1) * limit },
+		{ $limit: limit + 1 },
+	]);
+	const visible = rows.slice(0, limit);
+	await CollaborationRequest.populate(visible, [
+		{ path: "receiverId", select: "publicId username name profilePic developerType" },
+		{ path: "projectId", select: "publicId title" },
+	]);
+	return {
+		requests: visible.map(({ publicId, type, receiverId, projectId, createdAt }) => ({
+			publicId,
+			type,
+			createdAt,
+			receiver: toUserSummaryDTO(receiverId),
+			project: projectId ? { publicId: projectId.publicId, title: projectId.title } : null,
+		})),
+		pagination: { page, limit, hasMore: rows.length > limit },
+	};
 }
 
 export async function inbox(recipient, { page, limit, unread, type }) {
