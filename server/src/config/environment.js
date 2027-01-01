@@ -30,7 +30,8 @@ export function configurationProblems(env) {
 			if (!env[key]?.trim()) errors.add(key);
 	}
 	if (env.CLAMAV_SOCKET && !env.CLAMAV_SOCKET.startsWith("/")) errors.add("CLAMAV_SOCKET");
-	if (production || env.SMTP_URL || env.MAIL_FROM || env.BREVO_API_KEY) {
+	const emailOptional = env.ALLOW_MISSING_EMAIL === "true";
+	if ((production && !emailOptional) || env.SMTP_URL || env.BREVO_API_KEY || (env.MAIL_FROM && !emailOptional)) {
 		const url = URL.parse(env.SMTP_URL);
 		if (!env.BREVO_API_KEY?.trim() && (!url?.hostname || !["smtp:", "smtps:"].includes(url.protocol)))
 			errors.add("SMTP_URL");

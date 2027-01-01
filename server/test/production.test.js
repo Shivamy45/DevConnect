@@ -38,6 +38,10 @@ async function freePort() {
 }
 
 test("production preflight identifies invalid settings without exposing their values", () => {
+	const noEmail = { ...settings, PORT: "10000", MONGO_URI: "mongodb://localhost/devconnect", SMTP_URL: "" };
+	assert.deepEqual(configurationProblems(noEmail), ["SMTP_URL"]);
+	assert.deepEqual(configurationProblems({ ...noEmail, ALLOW_MISSING_EMAIL: "true" }), []);
+	assert.deepEqual(configurationProblems({ ...noEmail, BREVO_API_KEY: "example" }), []);
 	const bad = {
 		...settings,
 		PORT: "65536",
