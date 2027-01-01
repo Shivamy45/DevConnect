@@ -1,3 +1,4 @@
+import { listAllRequests } from "../services/collaborationRequest.service.js";
 import { Router } from "express";
 import {
 	applyToProjectController,
@@ -21,6 +22,10 @@ import {
 const router = Router();
 
 router.use(authenticateUser);
+
+router.get("/all", async (req, res) => {
+	res.json({ success: true, data: await listAllRequests(req.user._id, req.query) });
+});
 
 router.post("/apply", validate(applyToProjectSchema), applyToProjectController);
 router.post(

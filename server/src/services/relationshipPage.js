@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-const options = z.strictObject({
+export const relationshipOptions = z.strictObject({
 	page: z.coerce.number().int().min(1).max(1000).default(1),
 	limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
 export async function relationshipPage(query, params, key, toDTO) {
-	const { page, limit } = options.parse(params);
+	const { page, limit } = relationshipOptions.parse(params);
 	const rows = await query
 		.sort({ createdAt: -1, _id: -1 })
 		.skip((page - 1) * limit)

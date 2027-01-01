@@ -1,4 +1,5 @@
-import { relationshipPage } from "./relationshipPage.js";
+import Connection from "../models/connection.model.js";
+import { relationshipPage, relationshipOptions } from "./relationshipPage.js";
 import { notify, resolveAlerts, removeAlerts } from "./notification.service.js";
 import { lockAccounts } from "./accountLock.js";
 import { checkOpening } from "./openings.service.js";
@@ -374,3 +375,35 @@ export const listOutgoingCollaborationInvitations = (userId, params = {}) =>
 		"collaborationRequests",
 		toCollaborationRequestDTO,
 	);
+
+// Match the six profile filters, then paginate once across both collections.
+export async function listAllRequests(userId, params) {
+	const { page, limit } = relationshipOptions.parse(params);
+	const sort = { createdAt: -1, _id: -1 };
+	const take = page * limit + 1;
+	const rows = await collaborationRequestModel.aggregate([
+		{ $match: { $or: [{ senderId: userId }, { receiverId: userId }] } },
+		{ $sort: sort },
+		{ $limit: take },
+		{
+			$unionWith: {
+				coll: Connection.collection.name,
+				pipeline: [
+					{ $match: { status: "pending", $or: [{ sender: userId }, { receiver: userId }] } },
+					{ $sort: sort },
+					{ $limit: take },
+					{ $set: { type: "CONNECTION", senderId: "$sender", receiverId: "$receiver" } },
+				],
+			},
+		},
+		{ $sort: sort },
+		{ $skip: (page - 1) * limit },
+		{ $limit: limit + 1 },
+	]);
+	const visible = rows.slice(0, limit);
+	await collaborationRequestModel.populate(visible, requestPopulateOptions);
+	return {
+		requests: visible.map(toCollaborationRequestDTO),
+		pagination: { page, limit, hasMore: rows.length > limit },
+	};
+}

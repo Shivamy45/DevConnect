@@ -1747,3 +1747,25 @@ test("sent requests are private, paginated and cancellable across request types"
 	assert.equal((await api("PATCH", requests + outgoing.publicId + "/cancel", owner.cookies)).status, 200);
 	assert.equal(await notificationCount(peer), 0);
 });
+
+test("All combines only my requests newest first before pagination", async () => {
+	const me = await register("CombinedUser"), peer = await register("CombinedPeer");
+	const id = await project();
+	await sendConnection(me, peer);
+	await apply(id, me);
+	await invite(await project(), me);
+	await sendConnection(owner, me);
+	await sendConnection(peer, owner);
+	const path = "collaboration-requests/all?limit=2&page=";
+	assert.equal((await api("GET", path + 1)).status, 401);
+	const first = (await api("GET", path + 1, me.cookies)).data;
+	const second = (await api("GET", path + 2, me.cookies)).data;
+	assert.equal(first.pagination.hasMore, true);
+	assert.equal(second.pagination.hasMore, false);
+	const rows = [...first.requests, ...second.requests];
+	assert.deepEqual(rows.map(r => r.type), ["CONNECTION", "INVITATION", "APPLICATION", "CONNECTION"]);
+	assert.equal(rows[0].receiver.publicId, me.publicId);
+	assert.equal(rows[2].project.publicId, id);
+	assert.equal(rows[3].receiver.publicId, peer.publicId);
+	assert.equal(rows[3].sender.publicId, me.publicId);
+});

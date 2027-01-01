@@ -37,6 +37,7 @@ function MessageContact({ person }) {
 	);
 }
 const networkEmpty = {
+	all: "No applications, invitations or connection requests yet.",
 	connections: "You have no connections yet.",
 	incoming: "No connection requests to review.",
 	outgoing: "You haven’t sent any connection requests.",
@@ -46,6 +47,7 @@ const networkEmpty = {
 	"invitations/outgoing": "You haven’t sent any project invitations.",
 };
 const requestFilters = [
+	["all", "All"],
 	["applications/outgoing", "Applications sent"],
 	["applications/incoming", "Applications received"],
 	["invitations/incoming", "Invitations received"],
@@ -76,7 +78,7 @@ export function Lists({ kind }) {
 		return () => media.removeEventListener("change", update);
 	}, [network]);
 	const canMap = connections && !compact;
-	const collab = view.includes("/");
+	const collab = view === "all" || view.includes("/");
 	const base = collab ? "/collaboration-requests" : "/connections";
 	const path = network
 		? view === "connections"
@@ -134,7 +136,7 @@ export function Lists({ kind }) {
 						</button>
 						<button
 							aria-pressed={!connections}
-							onClick={() => selectView(connections ? "applications/outgoing" : view)}
+							onClick={() => selectView(connections ? "all" : view)}
 						>
 							My applications
 						</button>
@@ -188,11 +190,21 @@ export function Lists({ kind }) {
 						const id = row.publicId;
 						if (kind === "projects")
 							return <Card key={id} item={row} />;
-						const person = row.sender?.publicId === user.publicId ? row.receiver : row.sender;
+						const outgoing = row.sender?.publicId === user.publicId;
+						const person = outgoing ? row.receiver : row.sender;
+						const connection = view === "all" ? row.type === "CONNECTION" : !collab;
+						const actionBase = connection ? "/connections" : "/collaboration-requests";
+						const type = connection ? "Connection request" : row.type === "APPLICATION" ? "Application" : "Invitation";
 						return (
 							<div key={id} className="row" data-flow={id}>
 								<Avatar person={person} />
 								<div className="grow">
+									{view === "all" && (
+										<small>
+											{type} {outgoing ? "sent" : "received"} ·{" "}
+											<time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString()}</time>
+										</small>
+									)}
 									<Link to={"/profile/" + person?.username}>{person?.name}</Link>
 									{row.project && (
 										<>
@@ -204,9 +216,9 @@ export function Lists({ kind }) {
 									<small>{view === "connections" ? "@" + person?.username : row.message}</small>
 								</div>
 								{row.status.toLowerCase() === "pending" ? (
-									(view.endsWith("incoming") ? ["accept", "reject"] : ["cancel"]).map((action) => (
-										<button key={action} onClick={() => mutate(base + "/" + id + "/" + action)}>
-											{action === "cancel" && !collab ? "Cancel connection" : action[0].toUpperCase() + action.slice(1)}
+									(outgoing ? ["cancel"] : ["accept", "reject"]).map((action) => (
+										<button key={action} onClick={() => mutate(actionBase + "/" + id + "/" + action)}>
+											{action === "cancel" && connection ? "Cancel connection" : action[0].toUpperCase() + action.slice(1)}
 										</button>
 									))
 								) : view === "connections" ? (
