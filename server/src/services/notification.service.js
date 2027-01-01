@@ -1,3 +1,5 @@
+import Connection from "../models/connection.model.js";
+import CollaborationRequest from "../models/collaborationRequest.model.js";
 import { nanoid } from "nanoid";
 import Notification, { titles } from "../models/notification.model.js";
 import { toUserSummaryDTO } from "../dtos/user.dto.js";
@@ -24,6 +26,33 @@ const withActor = (query) =>
 		})
 		.lean();
 
+// Read state and request state are independent. Resolve a page in two batched
+// lookups at most, including requests handled from another device.
+async function withDecisions(rows) {
+	const connections = rows.filter((r) => r.type === "CONNECTION_REQUEST" && r.connectionPublicId);
+	const invitations = rows.filter((r) => r.type === "INVITATION_RECEIVED" && r.requestPublicId);
+	async function statuses(model, alerts, key, receiver) {
+		if (!alerts.length) return;
+		const records = await model
+			.find({
+				publicId: { $in: alerts.map((r) => r[key]) },
+			})
+			.select("publicId status " + receiver)
+			.lean();
+		const byId = new Map(records.map((r) => [r.publicId, r]));
+		for (const alert of alerts) {
+			const record = byId.get(alert[key]);
+			if (record && String(record[receiver]) === String(alert.recipient))
+				alert.requestStatus = record.status.toLowerCase();
+		}
+	}
+	await Promise.all([
+		statuses(Connection, connections, "connectionPublicId", "receiver"),
+		statuses(CollaborationRequest, invitations, "requestPublicId", "receiverId"),
+	]);
+	return rows;
+}
+
 function dto(row) {
 	const actor = toUserSummaryDTO(row.actor);
 	const title = titles[row.type];
@@ -38,11 +67,10 @@ function dto(row) {
 		project,
 		title,
 		conversationPublicId: row.conversationPublicId,
-		message: [name, title, project?.title || row.conversationTitle]
-			.filter(Boolean)
-			.join(" · "),
+		message: [name, title, project?.title || row.conversationTitle].filter(Boolean).join(" · "),
 		connectionPublicId: row.connectionPublicId,
 		requestPublicId: row.requestPublicId,
+		requestStatus: row.requestStatus,
 		messagePublicId: row.messagePublicId,
 		sequence: row.sequence,
 		isRead: !!row.readAt,
@@ -87,14 +115,17 @@ export async function readAlerts(filter) {
 	return result.modifiedCount;
 }
 
+export async function resolveAlerts(filter) {
+	// A decision still changes the inbox when the recipient already opened the alert.
+	if (!(await readAlerts(filter))) changed([filter.recipient]);
+}
+
 export function unreadCount(recipient) {
 	return Notification.countDocuments({ recipient, readAt: null });
 }
 
 export async function liveAlerts(recipients, created) {
-	const updates = new Map(
-		recipients.map((id) => [id, { notifications: [], unreadCount: 0 }]),
-	);
+	const updates = new Map(recipients.map((id) => [id, { notifications: [], unreadCount: 0 }]));
 	const ids = recipients.map((id) => Notification.schema.path("recipient").cast(id));
 	const [rows, counts] = await Promise.all([
 		created.length
@@ -105,7 +136,8 @@ export async function liveAlerts(recipients, created) {
 			{ $group: { _id: "$recipient", total: { $sum: 1 } } },
 		]),
 	]);
-	for (const row of rows) updates.get(String(row.recipient)).notifications.push(dto(row));
+	for (const row of await withDecisions(rows))
+		updates.get(String(row.recipient)).notifications.push(dto(row));
 	for (const row of counts) updates.get(String(row._id)).unreadCount = row.total;
 	return updates;
 }
@@ -125,7 +157,7 @@ export async function inbox(recipient, { page, limit, unread, type }) {
 		unreadCount(recipient),
 	]);
 	return {
-		notifications: rows.map(dto),
+		notifications: (await withDecisions(rows)).map(dto),
 		unreadCount: count,
 		pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
 	};

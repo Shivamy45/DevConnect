@@ -1,3 +1,4 @@
+import { networkPath } from "../utils/network";
 import Portfolio from "../components/Portfolio";
 import SkillPicker from "../components/SkillPicker";
 import Relationship from "../components/Relationship";
@@ -324,7 +325,7 @@ export function Project() {
 										message,
 										openingId: openingId === "general" ? undefined : openingId,
 									});
-									go("/network?view=applications/outgoing");
+									go(networkPath(user, "applications/outgoing"));
 								}}
 							>
 								<h2>Join the team</h2>

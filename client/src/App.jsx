@@ -1,3 +1,4 @@
+import { networkPath } from "./utils/network";
 import { useNavigationMotion } from "./motion/navigation";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Route, Routes, NavLink, Link, Navigate, useLocation } from "react-router-dom";
@@ -77,7 +78,6 @@ function Header() {
 						["/discover", "Discover", Compass],
 						["/dashboard", "Dashboard", LayoutDashboard],
 						["/projects", "My projects", FolderKanban],
-						["/network", "Network", Users],
 						["/messages", "Messages", MessagesSquare],
 					].map(([path, name, Icon]) => (
 						<NavLink
@@ -174,6 +174,7 @@ export default function App() {
 	});
 	const location = useLocation();
 	const screen = useNavigationMotion(location);
+	const legacy = new URLSearchParams(screen.search);
 	function toggle(id) {
 		const next = saved.includes(id) ? saved.filter((x) => x !== id) : [id, ...saved];
 		save(next);
@@ -320,17 +321,12 @@ export default function App() {
 								<Navigate replace to="/discover" state={{ inbox: screen.search }} />
 							</Private>
 						} />
-						{["projects", "network"].map((kind) => (
-							<Route
-								path={"/" + kind}
-								key={kind}
-								element={
-									<Private>
-										<Lists key={kind} kind={kind} />
-									</Private>
-								}
-							/>
-						))}
+						<Route path="/network" element={
+							<Private>
+								{user && <Navigate replace to={networkPath(user, legacy.get("view") || "connections", legacy.get("page"))} />}
+							</Private>
+						} />
+						<Route path="/projects" element={<Private><Lists kind="projects" /></Private>} />
 						<Route
 							path="/projects/new"
 							element={

@@ -109,17 +109,11 @@ export function Lists({ kind }) {
 			</div>
 		);
 	}
+	const Container = network ? "section" : "main";
 	return (
-		<main className="wrap section">
+		<Container className={network ? "profile-network" : "wrap section"}>
 			<div className="row">
-				<h1 className="grow">
-					{
-						{
-							projects: "My projects",
-							network: "Network",
-						}[kind]
-					}
-				</h1>
+				{network ? <h2 className="grow">{views[view]}</h2> : <h1 className="grow">My projects</h1>}
 				{connections && (
 					<div className="work-toggle" role="group" aria-label="Connection view">
 						<button aria-pressed={map} onClick={() => showMap(true)}>
@@ -139,7 +133,7 @@ export function Lists({ kind }) {
 			{network && (
 				<div className="filter row">
 					{Object.entries(views).map(([key, label]) => (
-						<button key={key} aria-pressed={view === key} onClick={() => set({ view: key })}>
+						<button key={key} aria-pressed={view === key} onClick={() => set({ tab: "network", view: key })}>
 							{label}
 						</button>
 					))}
@@ -208,9 +202,9 @@ export function Lists({ kind }) {
 			<Pager
 				pagination={data.data?.pagination}
 				change={(page) =>
-					set(network ? { view, page } : { page })
+					set(network ? { tab: "network", view, page } : { page })
 				}
 			/>
-		</main>
+		</Container>
 	);
 }

@@ -1,5 +1,5 @@
 import { relationshipPage } from "./relationshipPage.js";
-import { notify, readAlerts, removeAlerts } from "./notification.service.js";
+import { notify, resolveAlerts, removeAlerts } from "./notification.service.js";
 import { lockAccounts } from "./accountLock.js";
 import { transactional } from "../db/transaction.js";
 import connectionModel from "../models/connection.model.js";
@@ -78,7 +78,7 @@ async function saveDecision(connection) {
 	if (connection.status === "cancelled") {
 		await removeAlerts({ connectionPublicId });
 	} else {
-		await readAlerts({ connectionPublicId, recipient: connection.receiver });
+		await resolveAlerts({ connectionPublicId, recipient: connection.receiver });
 		await notify(
 			connection.status === "accepted" ? "CONNECTION_ACCEPTED" : "CONNECTION_REJECTED",
 			connection.receiver,

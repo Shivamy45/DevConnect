@@ -1,7 +1,9 @@
 import { Events } from "./GitHubEvents";
 import { useState, useLayoutEffect, useRef } from "react";
-import { Link } from "react-router-dom";
-import { BookOpen, FolderGit2, Activity } from "lucide-react";
+import { Lists } from "../pages/Workspace";
+import { useApp } from "../context/app";
+import { Link, useSearchParams } from "react-router-dom";
+import { BookOpen, FolderGit2, Activity, Users } from "lucide-react";
 import { useData } from "../services/api";
 import { Feedback, Mark } from "./Common";
 
@@ -101,7 +103,16 @@ function Calendar({ dates, linked }) {
 	);
 }
 export default function Portfolio({ person }) {
-	const [view, set] = useState("Overview");
+	const { user } = useApp();
+	const [params, set] = useSearchParams();
+	const own = user?.publicId === person.publicId;
+	const tabs = [
+		["Overview", BookOpen],
+		["Projects", FolderGit2],
+		["Activity", Activity],
+		...(own ? [["Network", Users]] : []),
+	];
+	const view = tabs.find(([name]) => name.toLowerCase() === params.get("tab"))?.[0] || "Overview";
 	const result = useData(person.sample ? null : "/work/portfolio/" + person.publicId);
 	if (person.sample) return <p>Sample developer · Local preview</p>;
 	if (!result.data) return <Feedback {...result} kind="rows" />;
@@ -109,19 +120,16 @@ export default function Portfolio({ person }) {
 	return (
 		<div className="portfolio">
 			<div className="work-tabs">
-				{[
-					["Overview", BookOpen],
-					["Projects", FolderGit2],
-					["Activity", Activity],
-				].map(([s, Icon]) => (
-					<button key={s} aria-pressed={s === view} onClick={() => set(s)}>
+				{tabs.map(([s, Icon]) => (
+					<button key={s} aria-pressed={s === view} onClick={() => set(s === "Overview" ? {} : { tab: s.toLowerCase() })}>
 						<Icon />
 						{s}
 						{s === "Projects" && <small>{projects.length}</small>}
 					</button>
 				))}
 			</div>
-			{view !== "Activity" && (
+			{view === "Network" && <Lists kind="network" />}
+			{(view === "Overview" || view === "Projects") && (
 				<>
 					<h2>{view === "Overview" ? "Recent public projects" : "Public projects"}</h2>
 					<div className="repo-grid">
@@ -142,7 +150,7 @@ export default function Portfolio({ person }) {
 					{!projects.length && <p className="work-empty">No public projects yet.</p>}
 				</>
 			)}
-			{view !== "Projects" && (
+			{(view === "Overview" || view === "Activity") && (
 				<>
 					<Calendar dates={dates.concat(github?.dates || [])} linked={!!github} />
 					{github && (

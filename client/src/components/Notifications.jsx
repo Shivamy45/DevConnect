@@ -1,3 +1,4 @@
+import { networkPath } from "../utils/network";
 import { useEffect, useRef, useState } from "react";
 import { Bell, Check, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -6,24 +7,24 @@ import { api, useData } from "../services/api";
 import { Avatar, Feedback, Pager, Time } from "./Common";
 import "../styles/notifications.css";
 
-function destination(item) {
+function destination(item, user) {
 	if (item.conversationPublicId) return "/messages/" + item.conversationPublicId;
 	switch (item.type) {
 		case "APPLICATION_RECEIVED":
-			return "/network?view=applications/incoming";
+			return networkPath(user, "applications/incoming");
 		case "INVITATION_RECEIVED":
-			return "/network?view=invitations/incoming";
+			return networkPath(user, "invitations/incoming");
 		case "CONNECTION_REQUEST":
-			return "/network?view=incoming";
+			return networkPath(user, "incoming");
 		case "MESSAGE":
 			return item.project ? "/messages/" + item.project.publicId : "/messages";
 		default:
-			return item.project ? "/projects/" + item.project.publicId : "/network";
+			return item.project ? "/projects/" + item.project.publicId : networkPath(user);
 	}
 }
 
 function Inbox({ close, initial }) {
-	const { socket, count, notify } = useApp();
+	const { user, socket, count, notify } = useApp();
 	const [unread, filter] = useState(initial.get("unread") === "true");
 	const [page, go] = useState(Number(initial.get("page")) || 1);
 	const [version, reload] = useState(0);
@@ -38,10 +39,33 @@ function Inbox({ close, initial }) {
 	const remaining = data?.unreadCount ?? count;
 
 	useEffect(() => {
+		if (data && !loading) notify(data.unreadCount);
+	}, [data, loading, notify]);
+
+	useEffect(() => {
 		const sync = () => reload((v) => v + 1);
 		socket?.on("notifications:updated", sync).on("connect", sync);
 		return () => socket?.off("notifications:updated", sync).off("connect", sync);
 	}, [socket]);
+
+	async function decide(item, action) {
+		const path =
+			item.type === "CONNECTION_REQUEST"
+				? "/connections/" + item.connectionPublicId
+				: "/collaboration-requests/" + item.requestPublicId;
+		setBusy(true);
+		fail("");
+		try {
+			// The decision endpoint marks the alert read in the same transaction.
+			await api(path + "/" + action, "PATCH");
+			if (unread && rows.length === 1) go(1);
+		} catch (e) {
+			fail(e.message);
+		} finally {
+			reload((v) => v + 1);
+			setBusy(false);
+		}
+	}
 
 	async function mark(id) {
 		setBusy(true);
@@ -94,11 +118,20 @@ function Inbox({ close, initial }) {
 				) : rows.length ? (
 					rows.map((item) => (
 						<div className="inbox-item" key={item.publicId} data-unread={!item.isRead}>
-							<Link to={destination(item)} onClick={close}>
+							<Link
+								to={destination(item, user)}
+								onClick={() => {
+									if (!item.isRead) mark(item.publicId);
+									close();
+								}}
+							>
 								<Avatar person={item.actor} />
 								<span>
 									{item.message}
 									<Time date={item.createdAt} />
+									{item.requestStatus && item.requestStatus !== "pending" && (
+										<small className="decision">{item.requestStatus}</small>
+									)}
 								</span>
 							</Link>
 							{!item.isRead && (
@@ -111,6 +144,20 @@ function Inbox({ close, initial }) {
 								>
 									<Check />
 								</button>
+							)}
+							{item.requestStatus === "pending" && (
+								<div className="inbox-actions">
+									<button
+										className="primary"
+										disabled={busy || loading}
+										onClick={() => decide(item, "accept")}
+									>
+										Accept
+									</button>
+									<button disabled={busy || loading} onClick={() => decide(item, "reject")}>
+										Reject
+									</button>
+								</div>
 							)}
 						</div>
 					))

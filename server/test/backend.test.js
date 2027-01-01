@@ -1169,6 +1169,7 @@ test("private inbox delivers to two devices and synchronizes read state and coun
 	const alert = first.notification;
 	assert.equal(alert.actor.publicId, sender.publicId);
 	assert.equal(alert.type, "CONNECTION_REQUEST");
+	assert.equal(alert.requestStatus, "pending");
 	assert.deepEqual((await inboxFor(recipient)).notifications, [alert]);
 	assert.equal((await sendConnection(sender, recipient)).status, 409);
 	assert.equal(await notificationCount(recipient), 1);
@@ -1180,6 +1181,8 @@ test("private inbox delivers to two devices and synchronizes read state and coun
 	assert.equal((await api("PATCH", path, other.cookies)).data.readAt, read.data.readAt);
 	assert.deepEqual((await inboxFor(recipient, "?unread=true")).notifications, []);
 	assert.deepEqual(seen, []);
+	assert.equal((await inboxFor(recipient)).notifications[0].requestStatus, "pending");
+	const resolved = event(two, "notifications:updated");
 	const accepted = event(outside, "notification:new");
 	assert.equal(
 		(
@@ -1192,6 +1195,8 @@ test("private inbox delivers to two devices and synchronizes read state and coun
 		200,
 	);
 	assert.equal((await accepted).notification.type, "CONNECTION_ACCEPTED");
+	assert.equal((await resolved).unreadCount, 0);
+	assert.equal((await inboxFor(recipient)).notifications[0].requestStatus, "accepted");
 	assert.equal(await notificationCount(sender), 1);
 	assert.equal(await notificationCount(recipient), 0);
 });
@@ -1210,7 +1215,9 @@ test("project requests, decisions, membership and completion reach the appropria
 	assert.deepEqual(await types(a), ["APPLICATION_ACCEPTED"]);
 	const invitation = await invite(id, b);
 	assert.deepEqual(await types(b), ["INVITATION_RECEIVED"]);
+	assert.equal((await inboxFor(b)).notifications[0].requestStatus, "pending");
 	await accept(invitation, b);
+	assert.equal((await inboxFor(b)).notifications[0].requestStatus, "accepted");
 	assert.deepEqual(await types(a), ["MEMBER_JOINED", "APPLICATION_ACCEPTED"]);
 	assert.ok((await types(owner)).includes("INVITATION_ACCEPTED"));
 	assert.equal(await notificationCount(b), 0);

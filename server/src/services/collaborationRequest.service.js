@@ -1,5 +1,5 @@
 import { relationshipPage } from "./relationshipPage.js";
-import { notify, readAlerts, removeAlerts } from "./notification.service.js";
+import { notify, resolveAlerts, removeAlerts } from "./notification.service.js";
 import { lockAccounts } from "./accountLock.js";
 import { checkOpening } from "./openings.service.js";
 import { transactional } from "../db/transaction.js";
@@ -228,7 +228,7 @@ export const updateCollaborationRequestAccepted = transactional(
 		request.status = "ACCEPTED";
 		await request.save();
 		await cancelClosedRequests(project);
-		await readAlerts({ recipient: userId, requestPublicId });
+		await resolveAlerts({ recipient: userId, requestPublicId });
 		await notify(request.type + "_ACCEPTED", userId, [request.senderId], project, {
 			requestPublicId,
 		});
@@ -268,7 +268,7 @@ export const updateCollaborationRequestRejected = transactional(
 
 		request.status = "REJECTED";
 		const project = await projectModel.findById(request.projectId);
-		await readAlerts({ recipient: userId, requestPublicId });
+		await resolveAlerts({ recipient: userId, requestPublicId });
 		await notify(request.type + "_REJECTED", userId, [request.senderId], project, {
 			requestPublicId,
 		});

@@ -292,7 +292,7 @@ progress::-moz-progress-bar {
 	grid-template-columns: clamp(240px, 23%, 340px) minmax(0, 1fr);
 	gap: 5%;
 }
-.profile-layout aside > .avatar {
+.profile-layout > aside > .avatar {
 	width: min(100%, 255px);
 	height: auto;
 	aspect-ratio: 1;
@@ -304,14 +304,14 @@ progress::-moz-progress-bar {
 .profile-layout h1 {
 	font-size: 26px;
 }
-.profile-layout aside h1 + button {
+.profile-layout > aside h1 + button {
 	align-self: center;
 }
-.profile-layout aside div:has(h1) + small {
+.profile-layout > aside div:has(h1) + small {
 	font-size: 18px;
 	color: var(--mute);
 }
-.profile-layout aside h2 {
+.profile-layout > aside h2 {
 	border-top: 1px solid var(--line);
 	padding-top: 20px;
 	font-size: 15px;
@@ -437,17 +437,17 @@ progress::-moz-progress-bar {
 	.work-fields > button {
 		justify-self: stretch;
 	}
-	.profile-layout aside > .avatar {
+	.profile-layout > aside > .avatar {
 		width: 112px;
 		font-size: 35px;
 	}
-	.profile-layout aside {
+	.profile-layout > aside {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
 		gap: 13px;
 	}
-	.profile-layout aside > :nth-child(n + 3) {
+	.profile-layout > aside > :nth-child(n + 3) {
 		grid-column: 1/-1;
 	}
 	.profile-layout h1 {
@@ -495,7 +495,7 @@ progress::-moz-progress-bar {
 	.work-head > .primary {
 		width: 100%;
 	}
-	.profile-layout aside > .avatar {
+	.profile-layout > aside > .avatar {
 		width: 75px;
 		font-size: 24px;
 	}
@@ -539,7 +539,7 @@ progress::-moz-progress-bar {
 .repo-grid > a:only-child {
 	grid-column: 1/-1;
 }
-.profile-layout aside > small {
+.profile-layout > aside > small {
 	text-transform: capitalize;
 }
 @media (max-width: 1100px) {
@@ -714,4 +714,38 @@ progress::-moz-progress-bar {
 	.heat i { transition: transform .14s ease-out; }
 	.heat i[data-current="true"] { transform: translateY(-2px); }
 	.portfolio .repo-grid, .portfolio .contrib { animation: open-layer .26s var(--ease-out); }
+}
+.profile-network h2 {
+	margin: 0;
+	font-size: 18px;
+}
+.profile-network .connections-grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+.profile-network :is(.connections-grid, .list) > .row {
+	flex-wrap: wrap;
+	overflow-wrap: anywhere;
+}
+.profile-network :is(.connections-grid, .list) .grow {
+	min-width: min(55%, 150px);
+}
+.profile-network .filter {
+	margin: 14px 0;
+}
+.profile-network .filter button {
+	padding-inline: 11px;
+}
+@media (max-width: 540px) {
+	.portfolio .work-tabs {
+		column-gap: 10px;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+	}
+	.portfolio .work-tabs button {
+		font-size: 12px;
+		padding: 0;
+	}
+	.profile-network > .row:first-child {
+		flex-wrap: wrap;
+	}
 }

@@ -1,3 +1,4 @@
+import { networkPath } from "../utils/network";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -77,6 +78,7 @@ export function RoleEditor({ rows, setRows, available }) {
 }
 function Invitation({ item, recipient, roles, role, choose }) {
 	const go = useNavigate();
+	const { user } = useApp();
 	const [name, setName] = useState("");
 	const [query, search] = useState("");
 	useEffect(() => {
@@ -100,7 +102,7 @@ function Invitation({ item, recipient, roles, role, choose }) {
 					openingId: openingId === "general" ? undefined : openingId,
 					projectPublicId: item.publicId,
 				});
-				go("/network?view=invitations/outgoing");
+				go(networkPath(user, "invitations/outgoing"));
 			}}
 		>
 			<label>
@@ -300,12 +302,12 @@ export default function Team() {
 						)}
 					</section>
 					<div className="team-inbox">
-						<Link to="/network?view=applications/incoming">
+						<Link to={networkPath(user, "applications/incoming")}>
 							<Inbox />
 							Review applications
 							<ArrowUpRight />
 						</Link>
-						<Link to="/network?view=invitations/outgoing">
+						<Link to={networkPath(user, "invitations/outgoing")}>
 							<Send />
 							Sent invitations
 							<ArrowUpRight />

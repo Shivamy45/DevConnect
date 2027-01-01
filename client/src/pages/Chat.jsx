@@ -1,3 +1,4 @@
+import { networkPath } from "../utils/network";
 import { useReflow } from "../motion/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -102,7 +103,7 @@ function NewChat({ close }) {
 			<div className="chat-scroll">
 				{!result.data?.connections.length ? (
 					<Feedback {...result} kind="rows">
-						Add people to your <Link to="/network">network</Link> to start a chat.
+						Add people to your <Link to={networkPath(user)}>network</Link> to start a chat.
 					</Feedback>
 				) : (
 					result.data.connections.map((link) => {

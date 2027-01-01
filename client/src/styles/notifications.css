@@ -128,3 +128,24 @@
 		animation: open-layer 0.2s var(--ease-out);
 	}
 }
+.inbox-item {
+	flex-wrap: wrap;
+}
+.inbox-item a {
+	min-width: 0;
+}
+.inbox-actions {
+	display: flex;
+	flex-basis: 100%;
+	gap: 8px;
+	padding: 0 0 14px 66px;
+}
+.inbox-actions button {
+	min-height: 34px;
+}
+.inbox-item .decision {
+	display: block;
+	color: var(--violet);
+	text-transform: capitalize;
+	margin-top: 5px;
+}
