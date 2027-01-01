@@ -12,8 +12,26 @@ import {
 import { useData } from "../services/api";
 import { Avatar, Card } from "../components/Common";
 import Skeleton from "../components/Skeleton";
-import ProjectKnot from "../components/ProjectKnot";
+import { lazy, Suspense, useEffect, useState } from "react";
 import "../styles/landing.css";
+
+const ProjectKnot = lazy(() => import("../components/ProjectKnot"));
+const compactIntro = matchMedia("(max-width: 820px), (pointer: coarse) and (max-height: 500px)");
+
+function LandingArtwork({ projects }) {
+	const [compact, setCompact] = useState(() => compactIntro.matches);
+	useEffect(() => {
+		const update = () => setCompact(compactIntro.matches);
+		compactIntro.addEventListener("change", update);
+		return () => compactIntro.removeEventListener("change", update);
+	}, []);
+	if (compact) return null;
+	return (
+		<Suspense fallback={<div className="project-knot" aria-hidden="true" />}>
+			<ProjectKnot projects={projects} />
+		</Suspense>
+	);
+}
 
 function Developers() {
 	const { data, loading } = useData("/users/search", { sort: "username_asc", limit: 3 });
@@ -185,7 +203,7 @@ export default function Landing() {
 							</Link>
 						</div>
 					</div>
-					<ProjectKnot projects={projects} />
+					<LandingArtwork projects={projects} />
 				</section>
 				{(projects.length > 0 || loading) && (
 					<section className="landing-projects">
