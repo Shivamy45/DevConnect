@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, useData } from "../services/api";
 import { useApp } from "../context/app";
 import { Avatar, Card, Feedback, Pager } from "../components/Common";
+const listOnly = "(max-width: 820px), (pointer: coarse) and (max-height: 500px)";
 const ConnectionMap = lazy(() => import("../components/ConnectionMap"));
 function MessageContact({ person }) {
 	const navigate = useNavigate();
@@ -62,6 +63,15 @@ export function Lists({ kind }) {
 	const list = useReflow();
 	const connections = network && view === "connections";
 	const [map, showMap] = useState(true);
+	const [compact, setCompact] = useState(() => matchMedia(listOnly).matches);
+	useEffect(() => {
+		if (!network) return;
+		const media = matchMedia(listOnly);
+		const update = () => setCompact(media.matches);
+		media.addEventListener("change", update);
+		return () => media.removeEventListener("change", update);
+	}, [network]);
+	const canMap = connections && !compact;
 	const collab = view.includes("/");
 	const base = collab ? "/collaboration-requests" : "/connections";
 	const path = network
@@ -114,7 +124,7 @@ export function Lists({ kind }) {
 		<Container className={network ? "profile-network" : "wrap section"}>
 			<div className="row">
 				{network ? <h2 className="grow">{views[view]}</h2> : <h1 className="grow">My projects</h1>}
-				{connections && (
+				{canMap && (
 					<div className="work-toggle" role="group" aria-label="Connection view">
 						<button aria-pressed={map} onClick={() => showMap(true)}>
 							<Orbit /> Map
@@ -140,7 +150,7 @@ export function Lists({ kind }) {
 				</div>
 			)}
 			{error && <p role="alert">{error}</p>}
-			{rows.length && connections && map ? (
+			{rows.length && canMap && map ? (
 				<Suspense fallback={<Feedback loading kind="rows" />}>
 					<ConnectionMap rows={rows} user={user} actions={actions} />
 				</Suspense>
