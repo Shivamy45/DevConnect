@@ -30,7 +30,7 @@ body header,
 		.profile-layout > aside,
 		.settings-body,
 		.map-layout,
-		main.section > .list,
+		:is(main.section, .profile-network) > .list,
 		.messenger,
 		.account-form .narrow,
 		.project-inputs > section,
@@ -84,7 +84,7 @@ body header {
 		.profile-layout > aside,
 		.settings-body,
 		.project-split > aside,
-		main.section > .list,
+		:is(main.section, .profile-network) > .list,
 		.project-board > .github
 	) {
 	border: 1px solid;
@@ -147,7 +147,7 @@ body header nav.open {
 }
 @media (max-width: 540px) {
 	.route-panel
-		:is(.settings-body, .project-split > aside, .profile-layout > aside, main.section > .list) {
+		:is(.settings-body, .project-split > aside, .profile-layout > aside, :is(main.section, .profile-network) > .list) {
 		padding: 14px;
 	}
 }

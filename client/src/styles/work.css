@@ -729,11 +729,16 @@ progress::-moz-progress-bar {
 .profile-network :is(.connections-grid, .list) .grow {
 	min-width: min(55%, 150px);
 }
-.profile-network .filter {
-	margin: 14px 0;
+.network-tools {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	margin-bottom: 16px;
 }
-.profile-network .filter button {
-	padding-inline: 11px;
+.network-tools .choice {
+	width: min(100%, 278px);
+}
+.network-tools .picker > span {
+	flex: 1;
 }
 @media (max-width: 540px) {
 	.portfolio .work-tabs {
@@ -745,7 +750,15 @@ progress::-moz-progress-bar {
 		font-size: 12px;
 		padding: 0;
 	}
-	.profile-network > .row:first-child {
-		flex-wrap: wrap;
+	.network-tools :is(.work-toggle, .choice) {
+		width: 100%;
+	}
+	.network-tools .work-toggle button {
+		flex: 1;
+		min-height: 44px;
+		padding-inline: 6px;
+	}
+	.network-tools .picker {
+		min-height: 44px;
 	}
 }

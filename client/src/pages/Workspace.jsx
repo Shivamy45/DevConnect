@@ -1,5 +1,6 @@
 import { useReflow } from "../motion/navigation";
-import { Orbit, List } from "lucide-react";
+import Choice from "../components/Choice";
+import { Orbit, List, ListFilter } from "lucide-react";
 import Confirm from "../components/Confirm";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -44,21 +45,24 @@ const networkEmpty = {
 	"invitations/incoming": "No project invitations to review.",
 	"invitations/outgoing": "You haven’t sent any project invitations.",
 };
-const views = {
-	connections: "Connections",
-	incoming: "Requests",
-	outgoing: "Sent",
-	"applications/incoming": "Applicants",
-	"applications/outgoing": "My applications",
-	"invitations/incoming": "Invitations",
-	"invitations/outgoing": "Invited",
-};
+const requestFilters = [
+	["applications/outgoing", "Applications sent"],
+	["applications/incoming", "Applications received"],
+	["invitations/incoming", "Invitations received"],
+	["invitations/outgoing", "Invitations sent"],
+	["incoming", "Connection requests received"],
+	["outgoing", "Connection requests sent"],
+];
 export function Lists({ kind }) {
 	const [params, set] = useSearchParams(),
 		{ user, socket } = useApp();
 	const [version, reload] = useState(0);
 	const [error, fail] = useState("");
-	const view = Object.hasOwn(views, params.get("view")) ? params.get("view") : "connections";
+	const view = requestFilters.find(([key]) => key === params.get("view"))?.[0] ?? "connections";
+	function selectView(next) {
+		fail("");
+		set({ tab: "network", view: next });
+	}
 	const network = kind === "network";
 	const list = useReflow();
 	const connections = network && view === "connections";
@@ -122,8 +126,32 @@ export function Lists({ kind }) {
 	const Container = network ? "section" : "main";
 	return (
 		<Container className={network ? "profile-network" : "wrap section"}>
-			<div className="row">
-				{network ? <h2 className="grow">{views[view]}</h2> : <h1 className="grow">My projects</h1>}
+			<div className={network ? "network-tools row" : "row"}>
+				{network ? (
+					<div className="work-toggle" role="group" aria-label="Network sections">
+						<button aria-pressed={connections} onClick={() => selectView("connections")}>
+							Connections
+						</button>
+						<button
+							aria-pressed={!connections}
+							onClick={() => selectView(connections ? "applications/outgoing" : view)}
+						>
+							My applications
+						</button>
+					</div>
+				) : (
+					<h1 className="grow">My projects</h1>
+				)}
+				{network && !connections && (
+					<Choice
+						compact
+						icon={<ListFilter />}
+						label="Filter requests"
+						options={requestFilters}
+						value={view}
+						onChange={selectView}
+					/>
+				)}
 				{canMap && (
 					<div className="work-toggle" role="group" aria-label="Connection view">
 						<button aria-pressed={map} onClick={() => showMap(true)}>
@@ -140,15 +168,6 @@ export function Lists({ kind }) {
 					</Link>
 				)}
 			</div>
-			{network && (
-				<div className="filter row">
-					{Object.entries(views).map(([key, label]) => (
-						<button key={key} aria-pressed={view === key} onClick={() => set({ tab: "network", view: key })}>
-							{label}
-						</button>
-					))}
-				</div>
-			)}
 			{error && <p role="alert">{error}</p>}
 			{rows.length && canMap && map ? (
 				<Suspense fallback={<Feedback loading kind="rows" />}>
@@ -187,13 +206,13 @@ export function Lists({ kind }) {
 								{row.status.toLowerCase() === "pending" ? (
 									(view.endsWith("incoming") ? ["accept", "reject"] : ["cancel"]).map((action) => (
 										<button key={action} onClick={() => mutate(base + "/" + id + "/" + action)}>
-											{action === "cancel" && !collab ? "Cancel connection" : action}
+											{action === "cancel" && !collab ? "Cancel connection" : action[0].toUpperCase() + action.slice(1)}
 										</button>
 									))
 								) : view === "connections" ? (
 									actions(row, person)
 								) : (
-									<small>{row.status.toLowerCase()}</small>
+									<small className="capitalize">{row.status.toLowerCase()}</small>
 								)}
 							</div>
 						);
