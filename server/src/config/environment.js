@@ -30,9 +30,10 @@ export function configurationProblems(env) {
 			if (!env[key]?.trim()) errors.add(key);
 	}
 	if (env.CLAMAV_SOCKET && !env.CLAMAV_SOCKET.startsWith("/")) errors.add("CLAMAV_SOCKET");
-	if (production || env.SMTP_URL || env.MAIL_FROM) {
+	if (production || env.SMTP_URL || env.MAIL_FROM || env.BREVO_API_KEY) {
 		const url = URL.parse(env.SMTP_URL);
-		if (!url?.hostname || !["smtp:", "smtps:"].includes(url.protocol)) errors.add("SMTP_URL");
+		if (!env.BREVO_API_KEY?.trim() && (!url?.hostname || !["smtp:", "smtps:"].includes(url.protocol)))
+			errors.add("SMTP_URL");
 		if (!z.email().safeParse(env.MAIL_FROM).success) errors.add("MAIL_FROM");
 	}
 	if (env.GITHUB_CLIENT_ID || env.GITHUB_CLIENT_SECRET) {

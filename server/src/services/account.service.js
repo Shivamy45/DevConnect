@@ -38,8 +38,8 @@ export async function changePassword(id, { currentPassword, newPassword }) {
 }
 
 export async function requestReset(email) {
-	const { SMTP_URL, MAIL_FROM } = process.env;
-	if (!SMTP_URL || !MAIL_FROM)
+	const { SMTP_URL, MAIL_FROM, BREVO_API_KEY } = process.env;
+	if ((!SMTP_URL && !BREVO_API_KEY) || !MAIL_FROM)
 		throw new ApiError(503, "Password recovery email is unavailable");
 	const token = randomBytes(32).toString("base64url");
 	const resetHash = digest(token);
@@ -60,30 +60,37 @@ export async function requestReset(email) {
 		},
 	);
 	if (!result.matchedCount) return;
-	void sendReset({ SMTP_URL, MAIL_FROM, email, token, resetHash }).catch(() =>
+	void sendReset({ SMTP_URL, MAIL_FROM, BREVO_API_KEY, email, token, resetHash }).catch(() =>
 		console.error("Reset code cleanup failed"),
 	);
 }
 
-async function sendReset({ SMTP_URL, MAIL_FROM, email, token, resetHash }) {
+async function sendReset({ SMTP_URL, MAIL_FROM, BREVO_API_KEY, email, token, resetHash }) {
 	try {
-		await nodemailer
-			.createTransport({
+		const subject = "Reset your DevConnect password";
+		const text = "Your DevConnect password reset code expires in 15 minutes.\n\n" + token +
+			"\n\nIf you did not request this, ignore this email.";
+		if (BREVO_API_KEY?.trim()) {
+			const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+				method: "POST",
+				headers: { "api-key": BREVO_API_KEY, "Content-Type": "application/json" },
+				body: JSON.stringify({
+					sender: { name: "DevConnect", email: MAIL_FROM },
+					to: [{ email }], subject, textContent: text,
+				}),
+				redirect: "error",
+				signal: AbortSignal.timeout(15000),
+			});
+			if (!response.ok) throw new Error("Email delivery failed");
+		} else {
+			await nodemailer.createTransport({
 				url: SMTP_URL,
 				requireTLS: process.env.NODE_ENV === "production",
 				connectionTimeout: 10000,
 				greetingTimeout: 10000,
 				socketTimeout: 15000,
-			})
-			.sendMail({
-				from: MAIL_FROM,
-				to: email,
-				subject: "Reset your DevConnect password",
-				text:
-					"Your DevConnect password reset code expires in 15 minutes.\n\n" +
-					token +
-					"\n\nIf you did not request this, ignore this email.",
-			});
+			}).sendMail({ from: MAIL_FROM, to: email, subject, text });
+		}
 	} catch {
 		await User.updateOne(
 			{ resetHash },

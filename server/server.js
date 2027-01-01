@@ -5,6 +5,8 @@ import mongoose from "mongoose";
 import { configurationProblems } from "./src/config/environment.js";
 
 export async function startServer(cleanup = async () => {}, initialize) {
+	if (process.env.RENDER_EXTERNAL_URL && !process.env.CLIENT_ORIGIN)
+		process.env.CLIENT_ORIGIN = process.env.RENDER_EXTERNAL_URL;
 	const problems = configurationProblems(process.env);
 	if (problems.length) {
 		console.error("Missing or invalid settings: " + problems.join(", "));

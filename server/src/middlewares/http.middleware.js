@@ -71,7 +71,10 @@ export function installHttpPolicy(app) {
 	app.use((req, res, next) => {
 		if (app.locals.draining)
 			return res.status(503).json({ success: false, message: "Server shutting down" });
-		if (!originAllowed(req))
+		// Public SPA links and OAuth callbacks can arrive from another site.
+		const navigation = req.method === "GET" && req.headers.accept?.includes("text/html") &&
+			!/^\/(api|socket\.io|health)(\/|$)/i.test(req.path);
+		if (!navigation && !originAllowed(req))
 			return res.status(403).json({ success: false, message: "Origin not allowed" });
 		next();
 	});

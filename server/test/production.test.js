@@ -101,6 +101,14 @@ test("production server startup, HTTP policy, authentication limits and graceful
 		);
 		assert.equal(child.exitCode, null, logs);
 		const get = (path, options) => fetch("http://127.0.0.1:" + port + path, options);
+		assert.equal((await get("/api/not-a-route")).status, 404);
+		if (await import("node:fs").then(fs => fs.existsSync("../client/dist/index.html"))) {
+			const headers = { "sec-fetch-site": "cross-site", accept: "text/html" };
+			assert.equal((await get("/api/auth/me", { headers })).status, 403);
+			const profile = await get("/profile/example", { headers });
+			assert.equal(profile.status, 200);
+			assert.match(await profile.text(), /<title>DevConnect<\/title>/);
+		}
 		const live = await get("/health/live");
 		assert.equal(live.status, 200);
 		assert.equal(live.headers.has("x-powered-by"), false);
