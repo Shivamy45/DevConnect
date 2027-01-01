@@ -1,0 +1,130 @@
+.notification-menu {
+	position: relative;
+}
+.notification-menu > [aria-expanded="true"] {
+	color: var(--violet);
+	background: #aa88ff1a;
+}
+#inbox {
+	position: absolute;
+	top: calc(100% + 12px);
+	right: -12px;
+	width: 390px;
+	max-height: min(520px, 100dvh - 96px);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid;
+	border-color: var(--glass-edge);
+	border-radius: 16px;
+	background: var(--glass-sheen), color-mix(in srgb, var(--glass-overlay) 25%, #191829);
+	backdrop-filter: var(--glass-filter);
+	box-shadow: 0 18px 50px #06050d80;
+}
+#inbox > .row {
+	padding: 0 12px 0 18px;
+	gap: 6px;
+}
+#inbox > .row:first-child {
+	padding-top: 10px;
+}
+#inbox h2 {
+	font-size: 17px;
+	font-weight: 750;
+	margin: 0;
+}
+#inbox [role="group"] {
+	border-bottom: 1px solid var(--line);
+}
+#inbox [role="group"] button {
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	color: var(--soft);
+	padding: 0 5px;
+	font-size: 12px;
+}
+#inbox [role="group"] [aria-pressed="true"] {
+	box-shadow: inset 0 -2px var(--violet);
+	color: white;
+}
+#inbox [role="group"] button:is(:hover, :not([aria-pressed])) {
+	color: var(--violet);
+}
+#inbox [role="group"] button:not([aria-pressed]) {
+	margin-left: auto;
+}
+.inbox-feed {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+#inbox .empty,
+#inbox [role="alert"] {
+	padding: 24px 16px;
+	margin: 0;
+	text-align: center;
+}
+.inbox-item,
+.inbox-item a {
+	display: flex;
+	align-items: center;
+}
+.inbox-item {
+	border-bottom: 1px solid #ffffff10;
+	padding-right: 10px;
+}
+.inbox-item:last-child {
+	border: none;
+}
+.inbox-item a {
+	flex: 1;
+	gap: 12px;
+	padding: 14px 10px 14px 18px;
+	overflow-wrap: anywhere;
+	font-size: 13px;
+	line-height: 1.5;
+}
+.inbox-item time {
+	display: block;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--soft);
+	margin-top: 3px;
+}
+.inbox-item[data-unread="true"] {
+	background: #a27aff10;
+	box-shadow: inset 3px 0 var(--violet);
+}
+.inbox-item:hover {
+	background: #a27aff1c;
+}
+#inbox :focus-visible {
+	outline-offset: -2px;
+}
+#inbox .pager {
+	margin: 0;
+	padding: 10px 0;
+	gap: 8px;
+}
+#inbox .pager button {
+	padding: 0 8px;
+}
+@media (max-width: 560px) {
+	.notification-menu {
+		position: static;
+	}
+	#inbox {
+		top: calc(100% + 6px);
+		right: 10px;
+		width: min(390px, 100vw - 20px);
+	}
+	#inbox button {
+		min-height: 44px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	#inbox {
+		transform-origin: top right;
+		animation: open-layer 0.2s var(--ease-out);
+	}
+}

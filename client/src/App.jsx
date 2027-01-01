@@ -7,13 +7,13 @@ import {
 	FolderKanban,
 	Users,
 	MessagesSquare,
-	Bell,
 	Menu,
 	X,
 } from "lucide-react";
 import { io } from "socket.io-client";
 import { api, refresh, environment } from "./services/api";
 import { Context, useApp } from "./context/app";
+import Notifications from "./components/Notifications";
 import AccountMenu from "./components/AccountMenu";
 import { Feedback } from "./components/Common";
 import Discover from "./pages/Discover";
@@ -32,7 +32,7 @@ const Team = lazy(() => import("./pages/Team"));
 import { Lists } from "./pages/Workspace";
 
 function Header() {
-	const { user, count } = useApp();
+	const { user } = useApp();
 	const location = useLocation();
 	const [open, show] = useState(false);
 	const navigation = useRef(null);
@@ -98,14 +98,7 @@ function Header() {
 				<div className="row account">
 					{user ? (
 						<>
-							<Link
-								to="/notifications"
-								aria-label={"Notifications, " + count + " unread"}
-								className="icon"
-							>
-								<Bell />
-								{count > 0 && <b>{count}</b>}
-							</Link>
+							<Notifications />
 							<AccountMenu closeNavigation={() => show(false)} />
 						</>
 					) : (
@@ -276,7 +269,7 @@ export default function App() {
 	}, [user]);
 	return (
 		<Context.Provider
-			value={{ demo, user, setUser, count, socket: user ? socket : null, saved, toggle }}
+			value={{ demo, user, setUser, count, notify, socket: user ? socket : null, saved, toggle }}
 		>
 			<Suspense fallback={null}>
 				<Terrain />
@@ -322,7 +315,12 @@ export default function App() {
 							}
 						/>
 						<Route path="/projects/:id" element={<Project key={screen.pathname} />} />
-						{["projects", "network", "notifications"].map((kind) => (
+						<Route path="/notifications" element={
+							<Private>
+								<Navigate replace to="/discover" state={{ inbox: screen.search }} />
+							</Private>
+						} />
+						{["projects", "network"].map((kind) => (
 							<Route
 								path={"/" + kind}
 								key={kind}
